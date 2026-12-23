@@ -117,6 +117,37 @@ same pip / uvicorn commands.
 Demo login after seeding: `demo@growthdesk.local` / `demo12345`
 (demo data is fictional and labelled as such; never auto-loaded).
 
+## Deploy on Vercel (free)
+
+The repo is Vercel-ready: `api/index.py` exposes the FastAPI app to
+Vercel's Python runtime and `vercel.json` routes every path to it
+(the frontend in `web/` is bundled with the function).
+
+1. Push this repo to GitHub, then in Vercel: **Add New → Project →
+   Import** the GitHub repository. Framework preset: **Other**.
+   No build command or output directory is needed.
+2. Before deploying, add these **Environment Variables** in Vercel
+   (Project → Settings → Environment Variables). Never put real
+   values in code or GitHub:
+   - `DATABASE_URL` — **required for real use.** A free Postgres
+     connection string, e.g. from [Neon](https://neon.tech) or
+     [Supabase](https://supabase.com) (use the pooled connection
+     string if the provider offers one).
+   - `GEMINI_API_KEY` — optional, free tier only. Do NOT enable
+     billing on the Google account; without a key the app uses
+     templates and approved answers.
+   - `COOKIE_SECURE=1` — because Vercel serves over HTTPS.
+3. Click **Deploy**. Open the deployment URL, register the business
+   account, and log in. Check `https://<your-app>.vercel.app/api/health`
+   returns `{"ok": true, ...}`.
+
+> ⚠️ **Warning — data resets without `DATABASE_URL`:** if `DATABASE_URL`
+> is not set, the app falls back to a temporary SQLite file in `/tmp`
+> on Vercel. That storage is **ephemeral**: accounts, leads and all
+> data **reset on cold starts and every redeploy**. It is only good
+> for a first look. For production, always set `DATABASE_URL` to a
+> free Postgres (Neon/Supabase) as above.
+
 ## Docker
 
 ```bash
