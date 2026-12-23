@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Growth Desk — lead workspace</title>
+<style>
+:root{--bg:oklch(13.5% .007 250);--panel:oklch(17% .008 250);--raised:oklch(21% .009 250);
+--ink:oklch(92% .01 250);--muted:oklch(74% .012 250);--line:oklch(30% .01 250);
+--amber:oklch(82% .15 80);--blue:oklch(77% .12 245);--red:oklch(72% .16 25);--green:oklch(78% .14 155)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
+font-family:"Host Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+::selection{background:var(--amber);color:#1a1405}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 64px}
+h1{font-size:clamp(28px,5vw,44px);letter-spacing:-.03em;margin:8px 0 2px;font-weight:700}
+h2{font-size:20px;letter-spacing:-.02em;margin:28px 0 10px}
+.tag{color:var(--muted);margin:0 0 18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:var(--line);
+border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.stat{background:var(--panel);padding:14px}.stat b{display:block;font-size:28px;
+font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums;color:var(--blue)}
+.stat span{color:var(--muted);font-size:13px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+button{background:var(--amber);color:#1a1405;border:0;border-radius:999px;padding:9px 16px;
+font:inherit;font-weight:600;cursor:pointer}button:active{transform:translateY(1px)}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.ghost[aria-selected=true]{background:var(--raised);border-color:var(--amber);color:var(--amber)}
+input,select,textarea{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);
+border-radius:8px;padding:10px;font:inherit;margin:4px 0 12px;caret-color:var(--amber)}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+label{font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+tr.lead{cursor:pointer}tr.lead:hover{background:var(--raised)}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;border:1px solid var(--line)}
+.b-hot{color:var(--amber);border-color:var(--amber)}.b-over{color:var(--red);border-color:var(--red)}
+.b-ready{color:var(--green);border-color:var(--green)}
+.score{font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums;color:var(--blue);font-weight:700}
+.err{color:var(--red);min-height:1.2em}.muted{color:var(--muted)}.hidden{display:none}
+.checks{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.checks label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);
+border-radius:999px;padding:6px 12px;color:var(--ink);cursor:pointer}
+.checks input{width:auto;margin:0;accent-color:var(--amber)}
+.reasons{margin:8px 0;padding-left:18px;color:var(--muted)}
+.draft{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0;white-space:pre-wrap}
+.bar-row{display:grid;grid-template-columns:150px 1fr 44px;gap:10px;align-items:center;margin:7px 0}
+.bar{height:10px;background:var(--bg);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--amber)}
+.bar-row b{font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums;color:var(--blue);text-align:right}
+.chat-msg{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;white-space:pre-wrap}
+.chat-msg.visitor{border-color:var(--blue)}
+.cal-day{border-top:1px solid var(--line);padding:10px 0}.cal-day:first-child{border-top:0}
+@media(max-width:640px){.bar-row{grid-template-columns:104px 1fr 36px}}{th:nth-child(4),td:nth-child(4){display:none}nav button{flex:1}}
+.banner{background:var(--raised);border:1px solid var(--amber);border-radius:12px;padding:12px 16px;margin:12px 0}
+a.btn{display:inline-block;background:var(--green);color:#07130c;border-radius:999px;padding:9px 16px;font-weight:700;text-decoration:none}
+@media print{nav,#auth,button{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body><main>
+<h1>Growth Desk</h1>
+<p class="tag" data-i18n="tag">Leads, follow-ups, scores, content planner, reports and website assistant. Drafts only; you approve and send.</p>
+<button class="ghost" id="langToggle" type="button">हिन्दी</button>
+
+<section id="auth" class="panel">
+<h2 id="authTitle">Log in</h2><p class="err" id="authErr"></p>
+<div id="regFields" class="hidden">
+<label>Business name<input id="rBiz" autocomplete="organization"></label>
+<label>Your name<input id="rName" autocomplete="name"></label></div>
+<label>Email<input id="aEmail" type="email" autocomplete="email"></label>
+<label>Password<input id="aPass" type="password" autocomplete="current-password"></label>
+<button id="authBtn">Log in</button>
+<button class="ghost" id="authToggle">New here? Register</button>
+</section>
+
+<div id="app" class="hidden">
+<nav role="tablist">
+<button class="ghost" data-view="dash" aria-selected="true" data-i18n="dashboard">Dashboard</button>
+<button class="ghost" data-view="today" aria-selected="false" data-i18n="today">Today</button>
+<button class="ghost" data-view="leads" aria-selected="false" data-i18n="leads">Leads</button>
+<button class="ghost" data-view="new" aria-selected="false" data-i18n="new_lead">New lead</button>
+<button class="ghost" data-view="content" aria-selected="false" data-i18n="content">Content</button>
+<button class="ghost" data-view="reports" aria-selected="false" data-i18n="reports">Reports</button>
+<button class="ghost" data-view="assistant" aria-selected="false" data-i18n="assistant">Assistant</button>
+<button class="ghost" data-view="settings" aria-selected="false" data-i18n="settings">Settings</button>
+<button class="ghost" id="logout" data-i18n="logout">Log out</button></nav>
+<div id="reminderBanner"></div>
+<p class="muted" id="who"></p>
+
+<section id="view-dash"><div class="stats" id="stats"></div>
+<h2>Follow-ups due</h2><div class="panel" id="dueList"></div></section>
+
+<section id="view-today" class="hidden">
+<h2 style="margin-top:0" data-i18n="today_title">Today — follow-ups and calls</h2>
+<p class="muted">In-app reminders only. No SMS, WhatsApp or push message is sent automatically.</p>
+<div class="panel"><h2 style="margin-top:0">Overdue</h2><div id="todayOverdue"></div></div>
+<div class="panel"><h2 style="margin-top:0">Due today</h2><div id="todayDue"></div></div>
+<div class="panel"><h2 style="margin-top:0">Calls booked</h2><div id="todayCalls"></div></div></section>
+
+<section id="view-leads" class="hidden">
+<div class="grid">
+<label>Search<input id="fQ" placeholder="Name, business, phone"></label>
+<label>Status<select id="fStatus"><option value="">All</option></select></label>
+<label>Source<select id="fSource"><option value="">All</option></select></label>
+<label>Service<select id="fService"><option value="">All</option></select></label>
+<label>Sort<select id="fSort"><option value="follow_up">Follow-up date</option>
+<option value="score">Score</option><option value="created">Newest</option><option value="name">Name</option></select></label>
+<label>Overdue only<select id="fOver"><option value="">No</option><option value="1">Yes</option></select></label></div>
+<div class="panel"><table><thead><tr><th>Lead</th><th>Status</th><th>Score</th><th>Follow-up</th></tr></thead>
+<tbody id="leadRows"></tbody></table><p class="muted" id="leadCount"></p>
+<button class="ghost" id="prevPage">Previous</button> <button class="ghost" id="nextPage">Next</button></div>
+<div class="panel"><h2 style="margin-top:0" data-i18n="import_title">Import leads from CSV</h2>
+<p class="muted">Columns: name/business, contact person, phone, email, source, services (; separated), notes.
+Duplicates and invalid rows are skipped and reported.</p>
+<label>CSV file<input type="file" id="csvFile" accept=".csv,text/csv"></label>
+<button class="ghost" id="csvPreviewBtn">Preview import</button>
+<button id="csvImportBtn">Import leads</button>
+<a href="/api/leads/import/sample.csv">Download sample CSV</a>
+<div id="csvResult"></div></div>
+<div id="leadDetail"></div></section>
+
+<section id="view-new" class="hidden"><div class="panel"><h2 style="margin-top:0">New lead</h2>
+<p class="err" id="leadErr"></p><form id="leadForm"><div class="grid">
+<label>Business / person name*<input name="name" required></label>
+<label>Contact person<input name="contact_person"></label>
+<label>Phone<input name="phone" inputmode="tel"></label>
+<label>Email<input name="email" type="email"></label>
+<label>Source<select name="source" id="nSource"></select></label>
+<label>Status<select name="status" id="nStatus"></select></label>
+<label>Last interaction<input name="last_interaction_date" type="date"></label>
+<label>Follow-up date<input name="follow_up_date" type="date"></label>
+<label>Next step<input name="next_step" placeholder="Call on Monday"></label></div>
+<label>Services they may need</label><div class="checks" id="nServices"></div>
+<label>Notes<textarea name="notes" rows="3"></textarea></label>
+<button>Add lead</button></form></div></section>
+
+<section id="view-content" class="hidden">
+<h2 style="margin-top:0">Content planner</h2>
+<p class="muted">Educational posts planned, reviewed and approved here. Publishing is manual — mark published and paste the post link. Nothing auto-publishes.</p>
+<div class="grid">
+<label>Search<input id="cQ" placeholder="Topic or caption"></label>
+<label>Platform<select id="cPlatform"><option value="">All</option></select></label>
+<label>Status<select id="cStatus"><option value="">All</option></select></label></div>
+<div class="panel"><h2 style="margin-top:0">Approval queue</h2><div id="approvalQueue"></div></div>
+<div class="panel"><table><thead><tr><th>Topic</th><th>Platform</th><th>Status</th><th>Scheduled</th></tr></thead>
+<tbody id="contentRows"></tbody></table><p class="muted" id="contentCount"></p></div>
+<div id="contentDetail"></div>
+<div class="panel"><h2 style="margin-top:0">This week</h2><div id="calendar"></div></div>
+<div class="panel"><h2 style="margin-top:0">New content</h2><p class="err" id="contentErr"></p>
+<form id="contentForm"><div class="grid">
+<label>Topic*<input name="topic" required placeholder="Google Business Profile basics"></label>
+<label>Platform<select name="platform" id="ncPlatform"></select></label>
+<label>Format<select name="format" id="ncFormat"></select></label>
+<label>Audience<select name="audience" id="ncAudience"></select></label>
+<label>Purpose<select name="purpose" id="ncPurpose"></select></label>
+<label>Scheduled date/time<input name="scheduled_at" type="datetime-local"></label>
+<label>Call to action<input name="cta"></label></div>
+<label>Caption / script draft<textarea name="caption" id="ncCaption" rows="6"></textarea></label>
+<p class="muted" id="helperNote"></p>
+<button type="button" class="ghost" id="helperBtn">Template draft helper</button>
+<label>Creative notes<textarea name="creative_notes" rows="2" placeholder="Shoot near shop counter, daylight"></textarea></label>
+<button>Add content</button></form></div></section>
+
+<section id="view-reports" class="hidden">
+<h2 style="margin-top:0">Activity overview</h2>
+<p class="muted">Real numbers from your leads and content. No fake charts.</p>
+<div class="stats" id="reportStats"></div>
+<div class="panel"><h2 style="margin-top:0">Leads by source</h2><div id="repSource"></div></div>
+<div class="panel"><h2 style="margin-top:0">Leads by status</h2><div id="repStatus"></div></div>
+<div class="panel"><h2 style="margin-top:0">Services prospects ask about</h2><div id="repService"></div></div>
+<div class="panel"><h2 style="margin-top:0">Content by platform and status</h2>
+<div id="repPlatform"></div><div id="repContentStatus"></div></div>
+<div class="panel"><h2 style="margin-top:0">Recent activity</h2><div id="repActivity"></div></div>
+</section>
+
+<section id="view-assistant" class="hidden">
+<h2 style="margin-top:0">Website assistant</h2>
+<p class="muted">Answers only from your approved answers below. If nothing matches, it hands off to your team — it never invents an answer. Embedding on your public website is a later phase; test it here first.</p>
+<div class="panel"><h2 style="margin-top:0">Test chat</h2>
+<div id="chatLog"></div>
+<label>Visitor message<input id="chatMsg" placeholder="Website banane ka price kya hai?"></label>
+<div class="grid"><label>Visitor name (optional)<input id="chatName"></label>
+<label>Phone (optional)<input id="chatPhone" inputmode="tel"></label>
+<label>Service needed<select id="chatService"><option value="">Not sure</option></select></label></div>
+<button id="chatBtn">Send test message</button></div>
+<div class="panel"><h2 style="margin-top:0">Approved answers</h2><div id="kbList"></div>
+<p class="err" id="kbErr"></p><form id="kbForm">
+<label>Topic*<input name="topic" required placeholder="Website price"></label>
+<label>Question visitors ask<input name="question" placeholder="Website ka price kya hai?"></label>
+<label>Approved answer*<textarea name="answer" rows="3" required></textarea></label>
+<label>Keywords (comma separated)<input name="keywords" placeholder="website, price, cost, charges"></label>
+<button>Add approved answer</button></form></div></section>
+
+<section id="view-settings" class="hidden"><div class="panel"><h2 style="margin-top:0">Business profile</h2>
+<p class="err" id="setErr"></p><form id="setForm"><div class="grid">
+<label>Business name<input name="name" required></label>
+<label>Phone<input name="phone"></label>
+<label>Address<input name="address"></label>
+<label>Timezone<input name="timezone"></label></div>
+<button>Save profile</button></form></div>
+<div class="panel"><h2 style="margin-top:0">AI (Gemini) — free tier only</h2>
+<p class="muted" id="aiStatus">Loading…</p>
+<p class="muted"><b>Free only:</b> do NOT enable billing on the Google account.
+If the free quota ends, drafts and the assistant keep working with templates
+and approved answers, without AI. No paid features.</p>
+<form id="aiForm"><label><input type="checkbox" id="aiEnabled" style="width:auto">
+Use AI for drafts and assistant answers</label>
+<label>Daily AI request limit (max 50)<input id="aiLimit" type="number" min="0" max="50"></label>
+<button>Save AI settings</button></form></div>
+<div class="panel"><h2 style="margin-top:0" data-i18n="team">Team</h2>
+<p class="muted">Owner/Admin can add team members. Members see the same business data
+but cannot manage team, AI settings or exports.</p>
+<div id="teamList"></div><p class="err" id="teamErr"></p>
+<form id="teamForm"><div class="grid">
+<label>Name<input name="name" required></label>
+<label>Email<input name="email" type="email" required></label>
+<label>Temporary password<input name="password" type="password" required minlength="8"></label>
+<label>Role<select name="role"><option>Member</option><option>Admin</option></select></label></div>
+<button>Add team member</button></form></div>
+<div class="panel"><h2 style="margin-top:0">Website lead form</h2>
+<p class="muted">Share this link, or paste the embed code on your website.
+Enquiries arrive as leads with source "website form".</p>
+<label>Form link<input id="formUrl" readonly></label>
+<label>Embed code<textarea id="embedCode" rows="3" readonly></textarea></label>
+<button class="ghost" id="copyEmbed">Copy embed code</button></div>
+<div class="panel"><h2 style="margin-top:0" data-i18n="export">Export / backup</h2>
+<p class="muted">Owner/Admin only. Backup never contains passwords or API keys.</p>
+<p><a href="/api/export/leads.csv">Leads CSV</a> ·
+<a href="/api/export/content.csv">Content CSV</a> ·
+<a href="/api/export/backup.json">Full JSON backup</a></p></div></section>
+</div></main>
+
+<script>
+let csrf="",meta={services:[],sources:[],statuses:[]},page=1,registering=false,currentLead=null;
+const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function api(path,opts={}){const r=await fetch(path,{headers:{"Content-Type":"application/json","X-CSRF-Token":csrf},...opts});
+const d=await r.json().catch(()=>({}));if(!r.ok)throw d;return d}
+function show(view){["dash","today","leads","new","content","reports","assistant","settings"].forEach(v=>$("view-"+v).classList.toggle("hidden",v!==view));
+document.querySelectorAll("nav [data-view]").forEach(b=>b.setAttribute("aria-selected",b.dataset.view===view))}
+document.querySelectorAll("nav [data-view]").forEach(b=>b.onclick=()=>{show(b.dataset.view);if(b.dataset.view==="leads")loadLeads();if(b.dataset.view==="content")loadContent();
+if(b.dataset.view==="reports")loadReports();if(b.dataset.view==="assistant")loadKb();if(b.dataset.view==="settings"){loadAi();loadTeam();loadEmbed()}if(b.dataset.view==="today")loadToday()});
+$("authToggle").onclick=()=>{registering=!registering;$("regFields").classList.toggle("hidden",!registering);
+$("authTitle").textContent=registering?"Register your business":"Log in";
+$("authBtn").textContent=registering?"Register":"Log in";
+$("authToggle").textContent=registering?"Already registered? Log in":"New here? Register"};
+$("authBtn").onclick=async()=>{try{const body=registering?
+{business_name:$("rBiz").value,name:$("rName").value,email:$("aEmail").value,password:$("aPass").value}:
+{email:$("aEmail").value,password:$("aPass").value};
+const d=await api(registering?"/api/auth/register":"/api/auth/login",{method:"POST",body:JSON.stringify(body)});
+csrf=d.csrf_token;await enter()}catch(e){$("authErr").textContent=e.error?.message||"Something went wrong"}};
+$("logout").onclick=async()=>{await api("/api/auth/logout",{method:"POST"});location.reload()};
+async function enter(){const me=await api("/api/me");csrf=me.csrf_token||csrf;
+$("auth").classList.add("hidden");$("app").classList.remove("hidden");
+$("who").textContent=me.business.name+" · "+me.email;
+const f=$("setForm");f.name.value=me.business.name;f.phone.value=me.business.phone;
+f.address.value=me.business.address;f.timezone.value=me.business.timezone;await loadDash()}
+async function loadDash(){const d=await api("/api/dashboard");meta=d.meta;fillMeta();
+const cards=[["Total leads",d.total_leads],["New",d.new],["Due today",d.follow_ups_due_today],
+["Overdue",d.overdue_follow_ups],["Qualified",d.qualified],["Calls booked",d.calls_booked],
+["Customers",d.customers],["Hot leads",d.hot_leads],
+["Accepted quotations ₹",d.accepted_quotation_value||"0"]];
+$("stats").innerHTML=cards.map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join("");
+$("reminderBanner").innerHTML=d.reminder_count?
+`<div class="banner"><b>${d.reminder_count} follow-up(s) need attention</b>
+<button class="ghost" onclick="show('today');loadToday()">Open Today</button></div>`:"";
+$("dueList").innerHTML=d.due_list.length?d.due_list.map(l=>`<p><b>${esc(l.name)}</b>
+<span class="badge ${l.overdue?"b-over":""}">${l.overdue?"Overdue":"Due today"}</span>
+<span class="muted">${esc(l.follow_up_date)} · ${esc(l.next_step||"")}</span></p>`).join("")
+:'<p class="muted">No follow-ups due. Add a lead to get started.</p>'}
+function fillMeta(){const fill=(id,vals)=>{const s=$(id);if(s.options.length>1||s.dataset.done)return;
+vals.forEach(v=>s.add(new Option(v.replaceAll("_"," "),v)));s.dataset.done=1};
+fill("fStatus",meta.statuses);fill("fSource",meta.sources);fill("fService",meta.services);
+const ns=$("nSource");if(!ns.dataset.done){meta.sources.forEach(v=>ns.add(new Option(v.replaceAll("_"," "),v)));ns.dataset.done=1}
+const nt=$("nStatus");if(!nt.dataset.done){meta.statuses.forEach(v=>nt.add(new Option(v,v)));nt.dataset.done=1}
+if(!$("nServices").dataset.done){$("nServices").innerHTML=meta.services.map(s=>
+`<label><input type="checkbox" value="${esc(s)}">${esc(s)}</label>`).join("");$("nServices").dataset.done=1}}
+async function loadLeads(){const p=new URLSearchParams({q:$("fQ").value,status:$("fStatus").value,
+source:$("fSource").value,service:$("fService").value,sort:$("fSort").value,page,page_size:20});
+if($("fOver").value)p.set("overdue","true");
+const d=await api("/api/leads?"+p);
+$("leadRows").innerHTML=d.items.map(l=>`<tr class="lead" data-id="${l.id}"><td><b>${esc(l.name)}</b><br>
+<span class="muted">${esc(l.contact_person||l.phone||l.email)}</span></td>
+<td><span class="badge">${esc(l.status)}</span></td>
+<td><span class="score">${l.score.score}</span> <span class="badge ${l.score.band==="Hot"?"b-hot":""}">${l.score.band}</span></td>
+<td>${l.follow_up_date?esc(l.follow_up_date):"—"} ${l.overdue?'<span class="badge b-over">Overdue</span>':""}</td></tr>`).join("")
+||'<tr><td colspan="4" class="muted">No leads match. Add your first lead.</td></tr>';
+$("leadCount").textContent=d.total+" lead(s), page "+d.page;
+document.querySelectorAll("tr.lead").forEach(r=>r.onclick=()=>openLead(r.dataset.id))}
+["fQ","fStatus","fSource","fService","fSort","fOver"].forEach(id=>$(id).onchange=()=>{page=1;loadLeads()});
+$("prevPage").onclick=()=>{if(page>1){page--;loadLeads()}};$("nextPage").onclick=()=>{page++;loadLeads()};
+async function openLead(id){const l=await api("/api/leads/"+id);currentLead=l;
+$("leadDetail").innerHTML=`<div class="panel"><h2 style="margin-top:0">${esc(l.name)}</h2>
+<p class="muted">${esc(l.contact_person)} · ${esc(l.phone)} · ${esc(l.email)} · source: ${esc(l.source.replaceAll("_"," "))}</p>
+<p>Services: ${l.services.map(esc).join(", ")||"—"} · Status: <span class="badge">${esc(l.status)}</span></p>
+<h2>Score: <span class="score">${l.score.score}/100</span> <span class="badge ${l.score.band==="Hot"?"b-hot":""}">${l.score.band}</span></h2>
+<p class="muted">Rule-based score — every point explained, no black box.</p>
+<ul class="reasons">${l.score.reasons.map(r=>`<li>${esc(r)}</li>`).join("")}</ul>
+<div class="grid"><label>Status<select id="dStatus">${meta.statuses.map(s=>
+`<option ${s===l.status?"selected":""}>${esc(s)}</option>`).join("")}</select></label>
+<label>Follow-up date<input id="dFollow" type="date" value="${l.follow_up_date||""}"></label>
+<label>Next step<input id="dNext" value="${esc(l.next_step)}"></label></div>
+<button id="dSave">Save changes</button> <button class="ghost" id="dArchive">Archive lead</button>
+${l.whatsapp_url?`<p><a class="btn" href="${esc(l.whatsapp_url)}" target="_blank" rel="noopener">WhatsApp par bhejo (latest draft bhara hoga)</a>
+<br><span class="muted">${esc(l.whatsapp_note||"Manual send only.")}</span></p>`:'<p class="muted">Add a phone number to enable WhatsApp click-to-chat.</p>'}
+<h2>Quotations</h2><div id="quoteList"></div>
+<div class="panel"><h2 style="margin-top:0">New quotation</h2><p class="err" id="qErr"></p>
+<div id="qItems"></div><button type="button" class="ghost" id="qAddItem">Add item</button>
+<div class="grid"><label>Discount ₹<input id="qDiscount" type="number" min="0" step="0.01" value="0"></label>
+<label>Tax % (optional)<input id="qTax" type="number" min="0" max="100" step="0.01" value="0"></label>
+<label>Valid till<input id="qValidity" type="date"></label></div>
+<label>Notes<textarea id="qNotes" rows="2"></textarea></label>
+<button id="qCreate">Create quotation</button></div>
+<h2>Activity log</h2>${l.activities.map(a=>`<p><span class="muted">${esc(a.activity_date)}</span> ${esc(a.note)}</p>`).join("")||'<p class="muted">No activity yet.</p>'}
+<label>Add activity note<input id="actNote" placeholder="Called, asked for portfolio"></label>
+<button class="ghost" id="actBtn">Add activity</button>
+<h2>Outreach drafts</h2><p class="muted">Draft only — review, copy, and send it yourself. Nothing is sent automatically.</p>
+<div class="grid"><label>Type<select id="drKind"><option value="first_contact">First contact</option>
+<option value="follow_up">Follow-up</option></select></label>
+<label>Language<select id="drLang"><option value="english">English</option><option value="hindi">Hindi (Roman)</option></select></label>
+<label>Tone<select id="drTone"><option value="friendly">Friendly</option><option value="formal">Formal</option></select></label></div>
+<button id="drBtn">Generate draft</button><div id="drafts">${l.drafts.map(draftHtml).join("")}</div></div>`;
+$("dSave").onclick=async()=>{await api("/api/leads/"+id,{method:"PATCH",body:JSON.stringify(
+{...l,status:$("dStatus").value,follow_up_date:$("dFollow").value||null,next_step:$("dNext").value})});
+openLead(id);loadLeads();loadDash()};
+$("dArchive").onclick=async()=>{if(confirm("Archive this lead?")){await api("/api/leads/"+id,{method:"DELETE"});
+$("leadDetail").innerHTML="";loadLeads();loadDash()}};
+$("actBtn").onclick=async()=>{await api(`/api/leads/${id}/activity`,{method:"POST",
+body:JSON.stringify({note:$("actNote").value})});openLead(id)};
+$("drBtn").onclick=async()=>{const d=await api(`/api/leads/${id}/drafts`,{method:"POST",body:JSON.stringify(
+{kind:$("drKind").value,language:$("drLang").value,tone:$("drTone").value})});
+$("drafts").insertAdjacentHTML("afterbegin",draftHtml(d));wireDrafts()};
+wireDrafts();initQuotation(id);loadQuotations(id);
+$("leadDetail").scrollIntoView({behavior:"smooth"})}
+function draftHtml(d){return `<div class="draft"><p class="muted">${esc(d.kind.replaceAll("_"," "))} · ${esc(d.language)} · ${esc(d.tone)} · ${d.source==="gemini"?"AI draft":"Template draft"}</p>
+<textarea rows="9" data-draft="${d.id}">${esc(d.body)}</textarea>
+<button class="ghost" data-copy="${d.id}">Copy draft</button>
+<button class="ghost" data-save="${d.id}">Save edits</button></div>`}
+function wireDrafts(){document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{
+const t=document.querySelector(`[data-draft="${b.dataset.copy}"]`);t.select();
+navigator.clipboard?.writeText(t.value);b.textContent="Copied"});
+document.querySelectorAll("[data-save]").forEach(b=>b.onclick=async()=>{
+const t=document.querySelector(`[data-draft="${b.dataset.save}"]`);
+await api(`/api/leads/${currentLead.id}/drafts/${b.dataset.save}`,{method:"PATCH",
+body:JSON.stringify({body:t.value})});b.textContent="Saved"})}
+$("leadForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
+const body=Object.fromEntries(f);body.services=[...document.querySelectorAll("#nServices input:checked")].map(i=>i.value);
+["last_interaction_date","follow_up_date"].forEach(k=>{if(!body[k])body[k]=null});
+try{await api("/api/leads",{method:"POST",body:JSON.stringify(body)});e.target.reset();
+show("leads");loadLeads();loadDash()}
+catch(err){if(err.error?.code==="possible_duplicate"&&confirm(err.error.message+". Add anyway?")){
+body.confirm_duplicate=true;await api("/api/leads",{method:"POST",body:JSON.stringify(body)});
+show("leads");loadLeads();loadDash()}else $("leadErr").textContent=err.error?.message||"Could not add lead"}};
+$("setForm").onsubmit=async e=>{e.preventDefault();try{await api("/api/profile",
+{method:"PATCH",body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});
+$("setErr").textContent="Saved."}catch(err){$("setErr").textContent=err.error?.message||"Could not save"}};
+// ---------- Step 4: content planner ----------
+let currentContent=null;
+function fillSelect(id,vals){const s=$(id);if(!s||s.dataset.done)return;
+vals.forEach(v=>s.add(new Option(v,v)));s.dataset.done=1}
+function fillContentMeta(){fillSelect("cPlatform",meta.platforms||[]);
+fillSelect("cStatus",meta.content_statuses||[]);fillSelect("ncPlatform",meta.platforms||[]);
+fillSelect("ncFormat",meta.formats||[]);fillSelect("ncAudience",meta.audiences||[]);
+fillSelect("ncPurpose",meta.purposes||[]);
+const cs=$("chatService");if(cs&&!cs.dataset.done){meta.services.forEach(v=>cs.add(new Option(v,v)));cs.dataset.done=1}}
+async function loadContent(){fillContentMeta();
+const p=new URLSearchParams({q:$("cQ").value,platform:$("cPlatform").value,
+status:$("cStatus").value,page_size:50});
+const d=await api("/api/content?"+p);
+$("contentRows").innerHTML=d.items.map(c=>`<tr class="lead" data-cid="${c.id}">
+<td><b>${esc(c.topic)}</b><br><span class="muted">${esc(c.format)} · ${esc(c.purpose)}</span></td>
+<td>${esc(c.platform)}</td><td><span class="badge ${c.status==="Published"?"b-ready":c.status==="In Review"?"b-hot":""}">${esc(c.status)}</span></td>
+<td>${c.scheduled_at?esc(c.scheduled_at.slice(0,16).replace("T"," ")):"—"}</td></tr>`).join("")
+||'<tr><td colspan="4" class="muted">No content yet. Add your first idea below.</td></tr>';
+$("contentCount").textContent=d.total+" item(s)";
+document.querySelectorAll("[data-cid]").forEach(r=>r.onclick=()=>openContent(r.dataset.cid));
+const q=await api("/api/content/approval-queue");
+$("approvalQueue").innerHTML=q.items.length?q.items.map(c=>`<p><b>${esc(c.topic)}</b>
+<span class="muted">${esc(c.platform)} · ${esc(c.format)}</span>
+<button data-approve="${c.id}">Approve</button>
+<button class="ghost" data-reject="${c.id}">Reject</button></p>`).join("")
+:'<p class="muted">Nothing waiting for review.</p>';
+document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=async()=>{
+await api(`/api/content/${b.dataset.approve}/approve`,{method:"POST"});loadContent()});
+document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=async()=>{
+await api(`/api/content/${b.dataset.reject}/reject`,{method:"POST"});loadContent()});
+const cal=await api("/api/content/calendar?days=7");
+$("calendar").innerHTML=Object.entries(cal.calendar).map(([day,items])=>
+`<div class="cal-day"><b>${esc(day)}</b>${items.length?items.map(c=>
+`<p><span class="badge">${esc(c.platform)}</span> ${esc(c.topic)}
+<span class="muted">${esc(c.status)} ${c.scheduled_at?esc(c.scheduled_at.slice(11,16)):""}</span></p>`).join("")
+:'<p class="muted">Nothing scheduled.</p>'}</div>`).join("")
++(cal.unscheduled.length?`<p class="muted">Unscheduled: ${cal.unscheduled.length} item(s)</p>`:"")}
+["cQ","cPlatform","cStatus"].forEach(id=>$(id).onchange=loadContent);
+async function openContent(id){const c=await api("/api/content/"+id);currentContent=c;
+$("contentDetail").innerHTML=`<div class="panel"><h2 style="margin-top:0">${esc(c.topic)}</h2>
+<p class="muted">${esc(c.platform)} · ${esc(c.format)} · ${esc(c.audience)} · ${esc(c.purpose)}</p>
+<p>Status: <span class="badge">${esc(c.status)}</span>
+${c.published_url?`· <a href="${esc(c.published_url)}" target="_blank" rel="noopener">Published post</a>`:""}</p>
+<label>Caption / script<textarea id="cdCaption" rows="7">${esc(c.caption)}</textarea></label>
+<label>Creative notes<textarea id="cdNotes" rows="2">${esc(c.creative_notes)}</textarea></label>
+<div class="grid"><label>Scheduled<input id="cdWhen" type="datetime-local"
+value="${c.scheduled_at?c.scheduled_at.slice(0,16):""}"></label>
+<label>Published URL (paste after manual posting)<input id="cdUrl" value="${esc(c.published_url)}"></label></div>
+<button id="cdSave">Save edits</button>
+${c.allowed_transitions.map(s=>`<button class="ghost" data-trans="${esc(s)}">Move to ${esc(s)}</button>`).join(" ")}
+<button class="ghost" id="cdArchive">Archive</button><p class="err" id="cdErr"></p></div>`;
+$("cdSave").onclick=async()=>{try{await api("/api/content/"+id,{method:"PATCH",body:JSON.stringify(
+{...c,caption:$("cdCaption").value,creative_notes:$("cdNotes").value,
+scheduled_at:$("cdWhen").value?new Date($("cdWhen").value).toISOString():null,
+published_url:$("cdUrl").value})});openContent(id);loadContent()}
+catch(e){$("cdErr").textContent=e.error?.message||"Could not save"}};
+document.querySelectorAll("[data-trans]").forEach(b=>b.onclick=async()=>{try{
+await api(`/api/content/${id}/transition`,{method:"POST",body:JSON.stringify(
+{status:b.dataset.trans,published_url:$("cdUrl").value})});openContent(id);loadContent()}
+catch(e){$("cdErr").textContent=e.error?.message||"Could not move"}});
+$("cdArchive").onclick=async()=>{if(confirm("Archive this content?")){
+await api("/api/content/"+id,{method:"DELETE"});$("contentDetail").innerHTML="";loadContent()}};
+$("contentDetail").scrollIntoView({behavior:"smooth"})}
+$("helperBtn").onclick=async()=>{const f=$("contentForm");
+if(!f.topic.value){$("contentErr").textContent="Write a topic first.";return}
+const d=await api("/api/content/draft-helper",{method:"POST",body:JSON.stringify(
+{topic:f.topic.value,platform:f.platform.value,format:f.format.value,
+purpose:f.purpose.value,audience:f.audience.value})});
+$("ncCaption").value=d.caption;f.cta.value=d.cta;
+$("helperNote").textContent=d.note+" "+d.platform_tip+" Angles: "+d.angles.join(" · ")};
+$("contentForm").onsubmit=async e=>{e.preventDefault();
+const body=Object.fromEntries(new FormData(e.target));
+body.scheduled_at=body.scheduled_at?new Date(body.scheduled_at).toISOString():null;
+body.status="Idea";
+try{await api("/api/content",{method:"POST",body:JSON.stringify(body)});
+e.target.reset();$("helperNote").textContent="";loadContent()}
+catch(err){$("contentErr").textContent=err.error?.message||"Could not add content"}};
+// ---------- Step 5: reports + assistant ----------
+function bars(obj){const entries=Object.entries(obj||{});
+if(!entries.length)return '<p class="muted">No data yet.</p>';
+const max=Math.max(...entries.map(([,v])=>v),1);
+return entries.sort((a,b)=>b[1]-a[1]).map(([k,v])=>
+`<div class="bar-row"><span>${esc(String(k).replaceAll("_"," "))}</span>
+<div class="bar"><i style="width:${Math.round(100*v/max)}%"></i></div><b>${v}</b></div>`).join("")}
+async function loadReports(){const r=await api("/api/reports/overview");
+const cards=[["Total leads",r.leads_total],["Reply rate",r.reply_rate_percent+"%"],
+["Qualified",r.qualified],["Calls booked",r.calls_booked],["Customers",r.customers],
+["Overdue follow-ups",r.follow_ups_overdue],["Content published",r.content_published],
+["In review",r.content_in_review]];
+$("reportStats").innerHTML=cards.map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join("");
+$("repSource").innerHTML=bars(r.leads_by_source);
+$("repStatus").innerHTML=bars(r.leads_by_status);
+$("repService").innerHTML=bars(r.leads_by_service);
+$("repPlatform").innerHTML=bars(r.content_by_platform);
+$("repContentStatus").innerHTML=bars(r.content_by_status);
+const a=r.activity;
+$("repActivity").innerHTML=`<p>Leads created: <b>${a.leads_created_7d}</b> in 7 days ·
+<b>${a.leads_created_30d}</b> in 30 days</p>
+<p>Activity notes: <b>${a.activities_7d}</b> in 7 days · <b>${a.activities_30d}</b> in 30 days</p>
+<p>Content created: <b>${a.content_created_7d}</b> in 7 days ·
+<b>${a.content_created_30d}</b> in 30 days</p>
+<p class="muted">Reply rate = replied or further / contacted leads.</p>`}
+async function loadKb(){fillContentMeta();const d=await api("/api/kb");
+$("kbList").innerHTML=d.items.length?d.items.map(e=>`<div class="chat-msg">
+<b>${esc(e.topic)}</b><p>${esc(e.answer)}</p>
+<p class="muted">Keywords: ${esc(e.keywords||"—")}</p>
+<button class="ghost" data-kbdel="${e.id}">Archive</button></div>`).join("")
+:'<p class="muted">No approved answers yet. Add your first below.</p>';
+document.querySelectorAll("[data-kbdel]").forEach(b=>b.onclick=async()=>{
+await api("/api/kb/"+b.dataset.kbdel,{method:"DELETE"});loadKb()})}
+$("kbForm").onsubmit=async e=>{e.preventDefault();try{
+await api("/api/kb",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});
+e.target.reset();loadKb()}catch(err){$("kbErr").textContent=err.error?.message||"Could not add"}};
+$("chatBtn").onclick=async()=>{const msg=$("chatMsg").value.trim();if(!msg)return;
+$("chatLog").insertAdjacentHTML("beforeend",
+`<div class="chat-msg visitor"><b>Visitor</b><p>${esc(msg)}</p></div>`);
+const d=await api("/api/assistant/chat",{method:"POST",body:JSON.stringify(
+{message:msg,name:$("chatName").value,phone:$("chatPhone").value,
+service:$("chatService").value})});
+$("chatLog").insertAdjacentHTML("beforeend",
+`<div class="chat-msg"><b>Assistant</b> <span class="badge ${d.handoff?"b-over":"b-ready"}">${d.handoff?"Handed off to team":"Approved answer"}</span>
+<p>${esc(d.answer)}</p><p class="muted">${esc(d.note)}${d.lead_created?" Lead saved in workspace.":""}</p></div>`);
+$("chatMsg").value=""};
+async function loadAi(){try{const d=await api("/api/ai/settings");
+$("aiStatus").textContent=d.configured?
+`AI connected (${d.model}). Used today: ${d.used_today} of ${d.daily_limit} free requests.`:
+"AI not connected. The app works fully without it (templates + approved answers).";
+$("aiEnabled").checked=d.enabled;$("aiLimit").value=d.daily_limit}catch(e){}}
+$("aiForm").onsubmit=async e=>{e.preventDefault();
+await api("/api/ai/settings",{method:"PATCH",body:JSON.stringify(
+{ai_enabled:$("aiEnabled").checked,ai_daily_limit:Number($("aiLimit").value)})});loadAi()};
+
+// ---------- Today reminders ----------
+function reminderRow(l){return `<p><b>${esc(l.name)}</b>
+<span class="badge ${l.overdue?"b-over":""}">${esc(l.follow_up_date||l.status)}</span>
+<span class="muted">${esc(l.next_step||"")} ${esc(l.phone||"")}</span>
+<button class="ghost" data-done="${l.id}">Done</button>
+<button class="ghost" data-snooze="${l.id}">Snooze 1 day</button>
+${l.whatsapp_url?`<a class="btn" href="${esc(l.whatsapp_url)}" target="_blank" rel="noopener">WhatsApp</a>`:""}</p>`}
+async function loadToday(){const d=await api("/api/reminders/today");
+const fill=(id,items,empty)=>{$(id).innerHTML=items.length?items.map(reminderRow).join(""):`<p class="muted">${empty}</p>`};
+fill("todayOverdue",d.overdue,"Nothing overdue. Achha kaam!");
+fill("todayDue",d.due_today,"No follow-ups due today.");
+fill("todayCalls",d.calls_booked,"No calls booked.");
+document.querySelectorAll("[data-done]").forEach(b=>b.onclick=async()=>{
+await api(`/api/leads/${b.dataset.done}/reminder/done`,{method:"POST"});loadToday();loadDash()});
+document.querySelectorAll("[data-snooze]").forEach(b=>b.onclick=async()=>{
+await api(`/api/leads/${b.dataset.snooze}/reminder/snooze`,{method:"POST"});loadToday();loadDash()})}
+// ---------- CSV import ----------
+let csvText="";
+$("csvFile").onchange=async e=>{const f=e.target.files[0];csvText=f?await f.text():"";
+$("csvResult").innerHTML=f?`<p class="muted">${esc(f.name)} ready. Preview first.</p>`:""};
+function csvShow(d,title){$("csvResult").innerHTML=`<p><b>${title}</b>
+${d.imported!==undefined?`Imported ${d.imported}, skipped duplicates ${d.skipped_duplicates}, invalid ${d.skipped_invalid}.`
+:`${d.ok} ready, ${d.duplicates} duplicate, ${d.invalid} invalid (of ${d.total}).`}</p>`+
+(d.rows||[]).slice(0,20).map(r=>`<p><span class="badge ${r.state==="ok"?"b-ready":r.state==="duplicate"?"b-hot":"b-over"}">${r.state}</span>
+${esc(r.name)} <span class="muted">${esc(r.phone||r.email||"")} ${esc((r.errors||[]).join(", "))}</span></p>`).join("")}
+$("csvPreviewBtn").onclick=async()=>{if(!csvText){$("csvResult").textContent="Choose a CSV file first.";return}
+try{csvShow(await api("/api/leads/import/preview",{method:"POST",body:JSON.stringify({csv_text:csvText})}),"Preview")}
+catch(e){$("csvResult").textContent=e.error?.message||"Could not read CSV"}};
+$("csvImportBtn").onclick=async()=>{if(!csvText){$("csvResult").textContent="Choose a CSV file first.";return}
+try{csvShow(await api("/api/leads/import",{method:"POST",body:JSON.stringify({csv_text:csvText})}),"Import done");
+loadLeads();loadDash()}catch(e){$("csvResult").textContent=e.error?.message||"Import failed"}};
+// ---------- Quotations ----------
+function qItemRow(){return `<div class="grid q-item">
+<label>Description<input class="q-desc" placeholder="Website design"></label>
+<label>Qty<input class="q-qty" type="number" min="0.01" step="0.01" value="1"></label>
+<label>Rate ₹<input class="q-rate" type="number" min="0" step="0.01" value="0"></label></div>`}
+function initQuotation(leadId){$("qItems").innerHTML=qItemRow();
+$("qAddItem").onclick=()=>$("qItems").insertAdjacentHTML("beforeend",qItemRow());
+$("qCreate").onclick=async()=>{const items=[...document.querySelectorAll(".q-item")].map(r=>({
+description:r.querySelector(".q-desc").value,qty:r.querySelector(".q-qty").value,
+rate:r.querySelector(".q-rate").value})).filter(i=>i.description.trim());
+try{await api(`/api/leads/${leadId}/quotations`,{method:"POST",body:JSON.stringify({
+items,discount:$("qDiscount").value||"0",tax_percent:$("qTax").value||"0",
+validity_date:$("qValidity").value||null,notes:$("qNotes").value})});
+loadQuotations(leadId);loadDash()}catch(e){$("qErr").textContent=e.error?.message||"Could not create quotation"}}}
+async function loadQuotations(leadId){const d=await api(`/api/leads/${leadId}/quotations`);
+$("quoteList").innerHTML=d.items.length?d.items.map(q=>`<p><b>${esc(q.number)}</b>
+<span class="badge ${q.status==="Accepted"?"b-ready":q.status==="Sent"?"b-hot":""}">${esc(q.status)}</span>
+<span class="score">₹${esc(q.total)}</span>
+<span class="muted">subtotal ₹${esc(q.subtotal)} · discount ₹${esc(q.discount)} · tax ₹${esc(q.tax)}</span>
+<a href="${esc(q.print_url)}" target="_blank" rel="noopener">Print / PDF</a>
+${["Sent","Accepted","Rejected"].filter(s=>s!==q.status).map(s=>
+`<button class="ghost" data-qstatus="${q.id}:${s}">Mark ${s}</button>`).join(" ")}</p>`).join("")
+:'<p class="muted">No quotation yet for this lead.</p>';
+document.querySelectorAll("[data-qstatus]").forEach(b=>b.onclick=async()=>{
+const [qid,status]=b.dataset.qstatus.split(":");
+try{await api(`/api/quotations/${qid}/status`,{method:"POST",body:JSON.stringify({status})});
+loadQuotations(leadId);loadDash()}catch(e){$("qErr").textContent=e.error?.message||"Could not update"}})}
+// ---------- Team, embed ----------
+async function loadTeam(){try{const d=await api("/api/team");
+$("teamList").innerHTML=d.items.map(u=>`<p><b>${esc(u.name)}</b>
+<span class="muted">${esc(u.email)}</span> <span class="badge">${esc(u.role)}</span>
+${u.is_active?'<span class="badge b-ready">Active</span>':'<span class="badge b-over">Inactive</span>'}
+${u.role!=="Owner"?`<button class="ghost" data-team-toggle="${u.id}:${u.is_active?0:1}">${u.is_active?"Deactivate":"Activate"}</button>
+<button class="ghost" data-team-role="${u.id}:${u.role==="Admin"?"Member":"Admin"}">Make ${u.role==="Admin"?"Member":"Admin"}</button>`:""}</p>`).join("");
+document.querySelectorAll("[data-team-toggle]").forEach(b=>b.onclick=async()=>{
+const [id,on]=b.dataset.teamToggle.split(":");
+try{await api("/api/team/"+id,{method:"PATCH",body:JSON.stringify({is_active:on==="1"})});loadTeam()}
+catch(e){$("teamErr").textContent=e.error?.message||"Not allowed"}});
+document.querySelectorAll("[data-team-role]").forEach(b=>b.onclick=async()=>{
+const [id,role]=b.dataset.teamRole.split(":");
+try{await api("/api/team/"+id,{method:"PATCH",body:JSON.stringify({role})});loadTeam()}
+catch(e){$("teamErr").textContent=e.error?.message||"Not allowed"}})}catch(e){}}
+$("teamForm").onsubmit=async e=>{e.preventDefault();try{
+await api("/api/team",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});
+e.target.reset();$("teamErr").textContent="Team member added. Share the temporary password yourself.";
+loadTeam()}catch(err){$("teamErr").textContent=err.error?.message||"Could not add member"}};
+async function loadEmbed(){try{const d=await api("/api/settings/embed");
+$("formUrl").value=d.form_url;$("embedCode").value=d.embed_code}catch(e){}}
+$("copyEmbed").onclick=()=>{navigator.clipboard?.writeText($("embedCode").value);
+$("copyEmbed").textContent="Copied"};
+// ---------- Hindi UI toggle ----------
+const I18N={en:{tag:"Leads, follow-ups, scores, content planner, reports and website assistant. Drafts only; you approve and send.",
+dashboard:"Dashboard",today:"Today",leads:"Leads",new_lead:"New lead",content:"Content",
+reports:"Reports",assistant:"Assistant",settings:"Settings",logout:"Log out",
+today_title:"Today — follow-ups and calls",import_title:"Import leads from CSV",
+team:"Team",export:"Export / backup"},
+hi:{tag:"लीड, फ़ॉलो-अप, स्कोर, कंटेंट प्लानर, रिपोर्ट और वेबसाइट असिस्टेंट। ड्राफ्ट ही बनता है; भेजना आपको है।",
+dashboard:"डैशबोर्ड",today:"आज",leads:"लीड",new_lead:"नई लीड",content:"कंटेंट",
+reports:"रिपोर्ट",assistant:"असिस्टेंट",settings:"सेटिंग",logout:"लॉग आउट",
+today_title:"आज — फ़ॉलो-अप और कॉल",import_title:"CSV से लीड जोड़ें",
+team:"टीम",export:"एक्सपोर्ट / बैकअप"}};
+function applyLang(lang){localStorage.setItem("gd_lang",lang);
+document.documentElement.lang=lang==="hi"?"hi":"en";
+document.querySelectorAll("[data-i18n]").forEach(el=>{
+const t=I18N[lang][el.dataset.i18n];if(t)el.textContent=t});
+$("langToggle").textContent=lang==="hi"?"English":"हिन्दी"}
+$("langToggle").onclick=()=>applyLang(localStorage.getItem("gd_lang")==="hi"?"en":"hi");
+applyLang(localStorage.getItem("gd_lang")||"en");
+api("/api/me").then(me=>{csrf=me.csrf_token;enter()}).catch(()=>{});
+</script></body></html>
