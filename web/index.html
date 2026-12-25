@@ -14,7 +14,7 @@ h1{font-size:clamp(28px,5vw,44px);letter-spacing:-.03em;margin:8px 0 2px;font-we
 h2{font-size:20px;letter-spacing:-.02em;margin:28px 0 10px}
 .tag{color:var(--muted);margin:0 0 18px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:var(--line);
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:1px;background:var(--line);
 border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .stat{background:var(--panel);padding:14px}.stat b{display:block;font-size:28px;
 font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums;color:var(--blue)}
@@ -28,7 +28,7 @@ input,select,textarea{width:100%;background:var(--bg);color:var(--ink);border:1p
 border-radius:8px;padding:10px;font:inherit;margin:4px 0 12px;caret-color:var(--amber)}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 label{font-size:13px;color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 14px}
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 tr.lead{cursor:pointer}tr.lead:hover{background:var(--raised)}
@@ -50,23 +50,54 @@ border-radius:999px;padding:6px 12px;color:var(--ink);cursor:pointer}
 .chat-msg{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;white-space:pre-wrap}
 .chat-msg.visitor{border-color:var(--blue)}
 .cal-day{border-top:1px solid var(--line);padding:10px 0}.cal-day:first-child{border-top:0}
-@media(max-width:640px){.bar-row{grid-template-columns:104px 1fr 36px}}{th:nth-child(4),td:nth-child(4){display:none}nav button{flex:1}}
+@media(max-width:640px){.bar-row{grid-template-columns:104px 1fr 36px}
+th:nth-child(4),td:nth-child(4){display:none}nav button{flex:1 1 28%}}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 0 10px;border-bottom:1px solid var(--line)}
+.brand{font-weight:700;letter-spacing:-.02em;color:var(--amber)}
+.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
+.lang-switch{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang-switch button{background:transparent;color:var(--muted);border-radius:0;padding:7px 12px;font-weight:600}
+.lang-switch button[aria-pressed=true]{background:var(--raised);color:var(--amber)}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;display:flex;flex-direction:column;gap:8px;width:min(430px,calc(100vw - 24px))}
+.toast{background:var(--raised);border:1px solid var(--green);color:var(--ink);border-radius:12px;padding:12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-weight:600;overflow-wrap:anywhere}
+.toast.bad{border-color:var(--red)}
+.pw-wrap{position:relative}.pw-wrap input{padding-right:86px}
+.pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);margin-top:-6px;background:transparent;color:var(--amber);border:1px solid var(--line);padding:5px 12px;font-size:13px}
+.tbl-wrap{overflow-x:auto}
+button:disabled{opacity:.55;cursor:wait}
+@media(max-width:480px){main{padding:12px 12px 56px}.panel{padding:12px}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:11px}.stat b{font-size:21px;overflow-wrap:anywhere}
+.grid{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:8px 4px}
+.bar-row{grid-template-columns:92px 1fr 32px}button{padding:9px 13px}
+.lang-switch button{padding:7px 9px}.top-actions{gap:6px}h1{font-size:30px}}
 .banner{background:var(--raised);border:1px solid var(--amber);border-radius:12px;padding:12px 16px;margin:12px 0}
 a.btn{display:inline-block;background:var(--green);color:#07130c;border-radius:999px;padding:9px 16px;font-weight:700;text-decoration:none}
 @media print{nav,#auth,button{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body><main>
+<header class="topbar"><span class="brand">Growth Desk</span>
+<div class="top-actions">
+<div class="lang-switch" role="group" aria-label="Language">
+<button type="button" data-lang="en" aria-pressed="true">English</button>
+<button type="button" data-lang="hi" aria-pressed="false">हिन्दी</button>
+<button type="button" data-lang="roman" aria-pressed="false">Roman</button></div>
+<button type="button" class="ghost" id="topLogin" data-i18n="login">Log in</button>
+<button type="button" id="topRegister" data-i18n="register">Register</button>
+</div></header>
 <h1>Growth Desk</h1>
 <p class="tag" data-i18n="tag">Leads, follow-ups, scores, content planner, reports and website assistant. Drafts only; you approve and send.</p>
-<button class="ghost" id="langToggle" type="button">हिन्दी</button>
 
 <section id="auth" class="panel">
 <h2 id="authTitle">Log in</h2><p class="err" id="authErr"></p>
 <div id="regFields" class="hidden">
-<label>Business name<input id="rBiz" autocomplete="organization"></label>
-<label>Your name<input id="rName" autocomplete="name"></label></div>
-<label>Email<input id="aEmail" type="email" autocomplete="email"></label>
-<label>Password<input id="aPass" type="password" autocomplete="current-password"></label>
+<label><span data-i18n="business_name">Business name</span><input id="rBiz" autocomplete="organization"></label>
+<label><span data-i18n="your_name">Your name</span><input id="rName" autocomplete="name"></label></div>
+<label><span data-i18n="email">Email</span><input id="aEmail" type="email" autocomplete="email"></label>
+<label><span data-i18n="password">Password</span><span class="pw-wrap"><input id="aPass" type="password" autocomplete="current-password">
+<button type="button" class="pw-toggle" data-pw="aPass">Show</button></span></label>
+<div id="confirmField" class="hidden">
+<label><span data-i18n="confirm_password">Confirm password</span><span class="pw-wrap"><input id="aPass2" type="password" autocomplete="new-password">
+<button type="button" class="pw-toggle" data-pw="aPass2">Show</button></span></label></div>
 <button id="authBtn">Log in</button>
 <button class="ghost" id="authToggle">New here? Register</button>
 </section>
@@ -104,8 +135,8 @@ a.btn{display:inline-block;background:var(--green);color:#07130c;border-radius:9
 <label>Sort<select id="fSort"><option value="follow_up">Follow-up date</option>
 <option value="score">Score</option><option value="created">Newest</option><option value="name">Name</option></select></label>
 <label>Overdue only<select id="fOver"><option value="">No</option><option value="1">Yes</option></select></label></div>
-<div class="panel"><table><thead><tr><th>Lead</th><th>Status</th><th>Score</th><th>Follow-up</th></tr></thead>
-<tbody id="leadRows"></tbody></table><p class="muted" id="leadCount"></p>
+<div class="panel"><div class="tbl-wrap"><table><thead><tr><th>Lead</th><th>Status</th><th>Score</th><th>Follow-up</th></tr></thead>
+<tbody id="leadRows"></tbody></table></div><p class="muted" id="leadCount"></p>
 <button class="ghost" id="prevPage">Previous</button> <button class="ghost" id="nextPage">Next</button></div>
 <div class="panel"><h2 style="margin-top:0" data-i18n="import_title">Import leads from CSV</h2>
 <p class="muted">Columns: name/business, contact person, phone, email, source, services (; separated), notes.
@@ -140,8 +171,8 @@ Duplicates and invalid rows are skipped and reported.</p>
 <label>Platform<select id="cPlatform"><option value="">All</option></select></label>
 <label>Status<select id="cStatus"><option value="">All</option></select></label></div>
 <div class="panel"><h2 style="margin-top:0">Approval queue</h2><div id="approvalQueue"></div></div>
-<div class="panel"><table><thead><tr><th>Topic</th><th>Platform</th><th>Status</th><th>Scheduled</th></tr></thead>
-<tbody id="contentRows"></tbody></table><p class="muted" id="contentCount"></p></div>
+<div class="panel"><div class="tbl-wrap"><table><thead><tr><th>Topic</th><th>Platform</th><th>Status</th><th>Scheduled</th></tr></thead>
+<tbody id="contentRows"></tbody></table></div><p class="muted" id="contentCount"></p></div>
 <div id="contentDetail"></div>
 <div class="panel"><h2 style="margin-top:0">This week</h2><div id="calendar"></div></div>
 <div class="panel"><h2 style="margin-top:0">New content</h2><p class="err" id="contentErr"></p>
@@ -212,7 +243,7 @@ but cannot manage team, AI settings or exports.</p>
 <form id="teamForm"><div class="grid">
 <label>Name<input name="name" required></label>
 <label>Email<input name="email" type="email" required></label>
-<label>Temporary password<input name="password" type="password" required minlength="8"></label>
+<label>Temporary password<span class="pw-wrap"><input name="password" id="teamPass" type="password" required minlength="8" autocomplete="new-password"><button type="button" class="pw-toggle" data-pw="teamPass">Show</button></span></label>
 <label>Role<select name="role"><option>Member</option><option>Admin</option></select></label></div>
 <button>Add team member</button></form></div>
 <div class="panel"><h2 style="margin-top:0">Website lead form</h2>
@@ -227,28 +258,100 @@ Enquiries arrive as leads with source "website form".</p>
 <a href="/api/export/content.csv">Content CSV</a> ·
 <a href="/api/export/backup.json">Full JSON backup</a></p></div></section>
 </div></main>
+<div id="toasts" aria-live="polite"></div>
 
 <script>
 let csrf="",meta={services:[],sources:[],statuses:[]},page=1,registering=false,currentLead=null;
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-async function api(path,opts={}){const r=await fetch(path,{headers:{"Content-Type":"application/json","X-CSRF-Token":csrf},...opts});
-const d=await r.json().catch(()=>({}));if(!r.ok)throw d;return d}
+let curLang=localStorage.getItem("gd_lang")||"en";
+if(!["en","hi","roman"].includes(curLang))curLang="en";
+function t(k){return (I18N[curLang]&&I18N[curLang][k])||I18N.en[k]||k}
+const _inflight=new Map();
+async function api(path,opts={}){
+const method=(opts.method||"GET").toUpperCase();
+// Double-click / double-submit rok: same mutating request already chal raha
+// hai to wahi promise do, doosra duplicate kabhi server tak nahi jayega.
+const key=method!=="GET"?method+" "+path+" "+(opts.body||""):null;
+if(key&&_inflight.has(key))return _inflight.get(key);
+const run=(async()=>{let r;
+try{r=await fetch(path,{headers:{"Content-Type":"application/json","X-CSRF-Token":csrf},...opts})}
+catch(e){throw{error:{code:"network",message:"Network problem"}}} 
+const d=await r.json().catch(()=>({}));
+if(!r.ok)throw(d&&d.error?d:{error:{code:"server",message:""}});return d})();
+if(key){_inflight.set(key,run);run.finally(()=>_inflight.delete(key))}
+return run}
+function errMsg(e){const code=e&&e.error&&e.error.code;
+const known=["invalid_email","email_taken","bad_credentials","password_mismatch",
+"rate_limited","no_phone","contact_needed","unauthorized","csrf","not_found",
+"locked","owner_locked","self_locked","too_large","network","server","possible_duplicate"];
+if(code&&known.includes(code))return t("err_"+code);
+if(code&&code.startsWith("invalid_")&&code!=="invalid_input")return t("err_invalid_choice");
+const m=e&&e.error&&e.error.message;
+return m&&!/^error\s*\d+$/i.test(m.trim())?m:t("err_server")}
+function toast(ok,text){const box=$("toasts");const el=document.createElement("div");
+el.className="toast"+(ok?"":" bad");el.setAttribute("role","status");
+el.textContent=(ok?"\u2713 ":"\u2715 ")+text;box.appendChild(el);
+while(box.children.length>3)box.firstChild.remove();
+setTimeout(()=>el.remove(),4500)}
+const toastOk=k=>toast(true,t(k));
+const toastErr=e=>toast(false,t("fail_prefix")+" \u2014 "+errMsg(e));
+async function guard(btn,fn){if(btn){if(btn.dataset.busy)return;btn.dataset.busy="1";btn.disabled=true}
+try{return await fn()}finally{if(btn){delete btn.dataset.busy;btn.disabled=false}}}
+function fmtMoney(v){const n=Number(v)||0,a=Math.abs(n);
+const trim=x=>{const r=Math.round(x*10)/10;return Number.isInteger(r)?String(r):r.toFixed(1)};
+if(a>=1e7)return "\u20B9"+trim(n/1e7)+"Cr";
+if(a>=1e5)return "\u20B9"+trim(n/1e5)+"L";
+if(a>=1e3)return "\u20B9"+trim(n/1e3)+"K";
+return "\u20B9"+n.toLocaleString("en-IN",{maximumFractionDigits:Number.isInteger(n)?0:2})}
+function fmtDT(iso){if(!iso)return "\u2014";const d=new Date(iso);if(isNaN(d))return iso;
+return d.toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"2-digit",month:"short",
+hour:"2-digit",minute:"2-digit",hour12:true})}
+function istInputValue(iso){if(!iso)return"";const d=new Date(iso);if(isNaN(d))return"";
+const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",
+month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"})
+.formatToParts(d).reduce((o,x)=>(o[x.type]=x.value,o),{});
+return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`}
+const istToIso=v=>v?new Date(v+":00+05:30").toISOString():null;
+// Number input click/focus par pura select (purani value type karte hi badle)
+document.addEventListener("focusin",e=>{if(e.target.matches&&e.target.matches('input[type="number"]'))
+setTimeout(()=>{try{e.target.select()}catch(_){}},0)});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pw]");
+if(b){const inp=$(b.dataset.pw);inp.type=inp.type==="password"?"text":"password";
+b.textContent=inp.type==="password"?t("show"):t("hide");inp.focus()}})
 function show(view){["dash","today","leads","new","content","reports","assistant","settings"].forEach(v=>$("view-"+v).classList.toggle("hidden",v!==view));
 document.querySelectorAll("nav [data-view]").forEach(b=>b.setAttribute("aria-selected",b.dataset.view===view))}
 document.querySelectorAll("nav [data-view]").forEach(b=>b.onclick=()=>{show(b.dataset.view);if(b.dataset.view==="leads")loadLeads();if(b.dataset.view==="content")loadContent();
 if(b.dataset.view==="reports")loadReports();if(b.dataset.view==="assistant")loadKb();if(b.dataset.view==="settings"){loadAi();loadTeam();loadEmbed()}if(b.dataset.view==="today")loadToday()});
-$("authToggle").onclick=()=>{registering=!registering;$("regFields").classList.toggle("hidden",!registering);
-$("authTitle").textContent=registering?"Register your business":"Log in";
-$("authBtn").textContent=registering?"Register":"Log in";
-$("authToggle").textContent=registering?"Already registered? Log in":"New here? Register"};
-$("authBtn").onclick=async()=>{try{const body=registering?
-{business_name:$("rBiz").value,name:$("rName").value,email:$("aEmail").value,password:$("aPass").value}:
+function setAuthMode(reg){registering=reg;
+$("regFields").classList.toggle("hidden",!reg);
+$("confirmField").classList.toggle("hidden",!reg);
+$("aPass").autocomplete=reg?"new-password":"current-password";
+$("authTitle").textContent=reg?t("register_title"):t("login");
+$("authBtn").textContent=reg?t("register"):t("login");
+$("authToggle").textContent=reg?t("already"):t("new_here");
+$("authErr").textContent=""}
+$("authToggle").onclick=()=>setAuthMode(!registering);
+$("topLogin").onclick=()=>{setAuthMode(false);$("auth").scrollIntoView({behavior:"smooth"});$("aEmail").focus()};
+$("topRegister").onclick=()=>{setAuthMode(true);$("auth").scrollIntoView({behavior:"smooth"});$("rBiz").focus()};
+$("authBtn").onclick=()=>guard($("authBtn"),async()=>{
+if(registering&&$("aPass").value!==$("aPass2").value){
+const e={error:{code:"password_mismatch"}};
+$("authErr").textContent=errMsg(e);toastErr(e);return}
+try{const body=registering?
+{business_name:$("rBiz").value,name:$("rName").value,email:$("aEmail").value,
+password:$("aPass").value,confirm_password:$("aPass2").value}:
 {email:$("aEmail").value,password:$("aPass").value};
-const d=await api(registering?"/api/auth/register":"/api/auth/login",{method:"POST",body:JSON.stringify(body)});
-csrf=d.csrf_token;await enter()}catch(e){$("authErr").textContent=e.error?.message||"Something went wrong"}};
-$("logout").onclick=async()=>{await api("/api/auth/logout",{method:"POST"});location.reload()};
+const d=await api(registering?"/api/auth/register":"/api/auth/login",
+{method:"POST",body:JSON.stringify(body)});
+csrf=d.csrf_token;$("aPass").value="";$("aPass2").value="";
+toastOk(registering?"ok_registered":"ok_logged_in");await enter()}
+catch(e){$("authErr").textContent=errMsg(e);toastErr(e)}});
+$("logout").onclick=()=>guard($("logout"),async()=>{try{
+await api("/api/auth/logout",{method:"POST"})}catch(e){}
+location.reload()});
 async function enter(){const me=await api("/api/me");csrf=me.csrf_token||csrf;
 $("auth").classList.add("hidden");$("app").classList.remove("hidden");
+$("topLogin").classList.add("hidden");$("topRegister").classList.add("hidden");
 $("who").textContent=me.business.name+" · "+me.email;
 const f=$("setForm");f.name.value=me.business.name;f.phone.value=me.business.phone;
 f.address.value=me.business.address;f.timezone.value=me.business.timezone;await loadDash()}
@@ -256,7 +359,7 @@ async function loadDash(){const d=await api("/api/dashboard");meta=d.meta;fillMe
 const cards=[["Total leads",d.total_leads],["New",d.new],["Due today",d.follow_ups_due_today],
 ["Overdue",d.overdue_follow_ups],["Qualified",d.qualified],["Calls booked",d.calls_booked],
 ["Customers",d.customers],["Hot leads",d.hot_leads],
-["Accepted quotations ₹",d.accepted_quotation_value||"0"]];
+["Accepted quotations",fmtMoney(d.accepted_quotation_value||0)]];
 $("stats").innerHTML=cards.map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join("");
 $("reminderBanner").innerHTML=d.reminder_count?
 `<div class="banner"><b>${d.reminder_count} follow-up(s) need attention</b>
@@ -317,16 +420,23 @@ ${l.whatsapp_url?`<p><a class="btn" href="${esc(l.whatsapp_url)}" target="_blank
 <label>Language<select id="drLang"><option value="english">English</option><option value="hindi">Hindi (Roman)</option></select></label>
 <label>Tone<select id="drTone"><option value="friendly">Friendly</option><option value="formal">Formal</option></select></label></div>
 <button id="drBtn">Generate draft</button><div id="drafts">${l.drafts.map(draftHtml).join("")}</div></div>`;
-$("dSave").onclick=async()=>{await api("/api/leads/"+id,{method:"PATCH",body:JSON.stringify(
+$("dSave").onclick=()=>guard($("dSave"),async()=>{try{
+await api("/api/leads/"+id,{method:"PATCH",body:JSON.stringify(
 {...l,status:$("dStatus").value,follow_up_date:$("dFollow").value||null,next_step:$("dNext").value})});
-openLead(id);loadLeads();loadDash()};
-$("dArchive").onclick=async()=>{if(confirm("Archive this lead?")){await api("/api/leads/"+id,{method:"DELETE"});
-$("leadDetail").innerHTML="";loadLeads();loadDash()}};
-$("actBtn").onclick=async()=>{await api(`/api/leads/${id}/activity`,{method:"POST",
-body:JSON.stringify({note:$("actNote").value})});openLead(id)};
-$("drBtn").onclick=async()=>{const d=await api(`/api/leads/${id}/drafts`,{method:"POST",body:JSON.stringify(
+toastOk("ok_saved");openLead(id);loadLeads();loadDash()}catch(e){toastErr(e)}});
+$("dArchive").onclick=()=>guard($("dArchive"),async()=>{
+if(!confirm("Archive this lead?"))return;try{
+await api("/api/leads/"+id,{method:"DELETE"});toastOk("ok_archived");
+$("leadDetail").innerHTML="";loadLeads();loadDash()}catch(e){toastErr(e)}});
+$("actBtn").onclick=()=>guard($("actBtn"),async()=>{try{
+await api(`/api/leads/${id}/activity`,{method:"POST",
+body:JSON.stringify({note:$("actNote").value})});
+$("actNote").value="";toastOk("ok_activity");openLead(id)}catch(e){toastErr(e)}});
+$("drBtn").onclick=()=>guard($("drBtn"),async()=>{try{
+const d=await api(`/api/leads/${id}/drafts`,{method:"POST",body:JSON.stringify(
 {kind:$("drKind").value,language:$("drLang").value,tone:$("drTone").value})});
-$("drafts").insertAdjacentHTML("afterbegin",draftHtml(d));wireDrafts()};
+$("drafts").insertAdjacentHTML("afterbegin",draftHtml(d));wireDrafts();
+toastOk("ok_draft")}catch(e){toastErr(e)}});
 wireDrafts();initQuotation(id);loadQuotations(id);
 $("leadDetail").scrollIntoView({behavior:"smooth"})}
 function draftHtml(d){return `<div class="draft"><p class="muted">${esc(d.kind.replaceAll("_"," "))} · ${esc(d.language)} · ${esc(d.tone)} · ${d.source==="gemini"?"AI draft":"Template draft"}</p>
@@ -335,22 +445,31 @@ function draftHtml(d){return `<div class="draft"><p class="muted">${esc(d.kind.r
 <button class="ghost" data-save="${d.id}">Save edits</button></div>`}
 function wireDrafts(){document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{
 const t=document.querySelector(`[data-draft="${b.dataset.copy}"]`);t.select();
-navigator.clipboard?.writeText(t.value);b.textContent="Copied"});
-document.querySelectorAll("[data-save]").forEach(b=>b.onclick=async()=>{
-const t=document.querySelector(`[data-draft="${b.dataset.save}"]`);
+navigator.clipboard?.writeText(t.value);b.textContent="Copied";toastOk("ok_copied")});
+document.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>guard(b,async()=>{
+const tx=document.querySelector(`[data-draft="${b.dataset.save}"]`);try{
 await api(`/api/leads/${currentLead.id}/drafts/${b.dataset.save}`,{method:"PATCH",
-body:JSON.stringify({body:t.value})});b.textContent="Saved"})}
+body:JSON.stringify({body:tx.value})});b.textContent="Saved";toastOk("ok_saved")}
+catch(e){toastErr(e)}}))}
 $("leadForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
 const body=Object.fromEntries(f);body.services=[...document.querySelectorAll("#nServices input:checked")].map(i=>i.value);
 ["last_interaction_date","follow_up_date"].forEach(k=>{if(!body[k])body[k]=null});
-try{await api("/api/leads",{method:"POST",body:JSON.stringify(body)});e.target.reset();
+const btn=e.target.querySelector("button");await guard(btn,async()=>{try{
+await api("/api/leads",{method:"POST",body:JSON.stringify(body)});
+e.target.reset();$("leadErr").textContent="";toastOk("ok_lead_added");
 show("leads");loadLeads();loadDash()}
-catch(err){if(err.error?.code==="possible_duplicate"&&confirm(err.error.message+". Add anyway?")){
-body.confirm_duplicate=true;await api("/api/leads",{method:"POST",body:JSON.stringify(body)});
-show("leads");loadLeads();loadDash()}else $("leadErr").textContent=err.error?.message||"Could not add lead"}};
-$("setForm").onsubmit=async e=>{e.preventDefault();try{await api("/api/profile",
-{method:"PATCH",body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});
-$("setErr").textContent="Saved."}catch(err){$("setErr").textContent=err.error?.message||"Could not save"}};
+catch(err){if(err.error?.code==="possible_duplicate"&&confirm(errMsg(err)+". Add anyway?")){
+try{body.confirm_duplicate=true;
+await api("/api/leads",{method:"POST",body:JSON.stringify(body)});
+e.target.reset();toastOk("ok_lead_added");show("leads");loadLeads();loadDash()}
+catch(e2){$("leadErr").textContent=errMsg(e2);toastErr(e2)}}
+else{$("leadErr").textContent=errMsg(err);toastErr(err)}}})};
+$("setForm").onsubmit=async e=>{e.preventDefault();
+await guard(e.target.querySelector("button"),async()=>{try{
+await api("/api/profile",{method:"PATCH",
+body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});
+$("setErr").textContent="";toastOk("ok_profile")}catch(err){
+$("setErr").textContent=errMsg(err);toastErr(err)}})};
 // ---------- Step 4: content planner ----------
 let currentContent=null;
 function fillSelect(id,vals){const s=$(id);if(!s||s.dataset.done)return;
@@ -367,7 +486,7 @@ const d=await api("/api/content?"+p);
 $("contentRows").innerHTML=d.items.map(c=>`<tr class="lead" data-cid="${c.id}">
 <td><b>${esc(c.topic)}</b><br><span class="muted">${esc(c.format)} · ${esc(c.purpose)}</span></td>
 <td>${esc(c.platform)}</td><td><span class="badge ${c.status==="Published"?"b-ready":c.status==="In Review"?"b-hot":""}">${esc(c.status)}</span></td>
-<td>${c.scheduled_at?esc(c.scheduled_at.slice(0,16).replace("T"," ")):"—"}</td></tr>`).join("")
+<td>${c.scheduled_at?esc(fmtDT(c.scheduled_at)):"—"}</td></tr>`).join("")
 ||'<tr><td colspan="4" class="muted">No content yet. Add your first idea below.</td></tr>';
 $("contentCount").textContent=d.total+" item(s)";
 document.querySelectorAll("[data-cid]").forEach(r=>r.onclick=()=>openContent(r.dataset.cid));
@@ -377,15 +496,17 @@ $("approvalQueue").innerHTML=q.items.length?q.items.map(c=>`<p><b>${esc(c.topic)
 <button data-approve="${c.id}">Approve</button>
 <button class="ghost" data-reject="${c.id}">Reject</button></p>`).join("")
 :'<p class="muted">Nothing waiting for review.</p>';
-document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=async()=>{
-await api(`/api/content/${b.dataset.approve}/approve`,{method:"POST"});loadContent()});
-document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=async()=>{
-await api(`/api/content/${b.dataset.reject}/reject`,{method:"POST"});loadContent()});
+document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>guard(b,async()=>{
+try{await api(`/api/content/${b.dataset.approve}/approve`,{method:"POST"});
+toastOk("ok_approved");loadContent()}catch(e){toastErr(e)}}));
+document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>guard(b,async()=>{
+try{await api(`/api/content/${b.dataset.reject}/reject`,{method:"POST"});
+toastOk("ok_rejected");loadContent()}catch(e){toastErr(e)}}));
 const cal=await api("/api/content/calendar?days=7");
 $("calendar").innerHTML=Object.entries(cal.calendar).map(([day,items])=>
 `<div class="cal-day"><b>${esc(day)}</b>${items.length?items.map(c=>
 `<p><span class="badge">${esc(c.platform)}</span> ${esc(c.topic)}
-<span class="muted">${esc(c.status)} ${c.scheduled_at?esc(c.scheduled_at.slice(11,16)):""}</span></p>`).join("")
+<span class="muted">${esc(c.status)} ${c.scheduled_at?esc(fmtDT(c.scheduled_at)):""}</span></p>`).join("")
 :'<p class="muted">Nothing scheduled.</p>'}</div>`).join("")
 +(cal.unscheduled.length?`<p class="muted">Unscheduled: ${cal.unscheduled.length} item(s)</p>`:"")}
 ["cQ","cPlatform","cStatus"].forEach(id=>$(id).onchange=loadContent);
@@ -397,37 +518,44 @@ ${c.published_url?`· <a href="${esc(c.published_url)}" target="_blank" rel="noo
 <label>Caption / script<textarea id="cdCaption" rows="7">${esc(c.caption)}</textarea></label>
 <label>Creative notes<textarea id="cdNotes" rows="2">${esc(c.creative_notes)}</textarea></label>
 <div class="grid"><label>Scheduled<input id="cdWhen" type="datetime-local"
-value="${c.scheduled_at?c.scheduled_at.slice(0,16):""}"></label>
+value="${istInputValue(c.scheduled_at)}"></label>
 <label>Published URL (paste after manual posting)<input id="cdUrl" value="${esc(c.published_url)}"></label></div>
 <button id="cdSave">Save edits</button>
 ${c.allowed_transitions.map(s=>`<button class="ghost" data-trans="${esc(s)}">Move to ${esc(s)}</button>`).join(" ")}
 <button class="ghost" id="cdArchive">Archive</button><p class="err" id="cdErr"></p></div>`;
-$("cdSave").onclick=async()=>{try{await api("/api/content/"+id,{method:"PATCH",body:JSON.stringify(
+$("cdSave").onclick=()=>guard($("cdSave"),async()=>{try{
+await api("/api/content/"+id,{method:"PATCH",body:JSON.stringify(
 {...c,caption:$("cdCaption").value,creative_notes:$("cdNotes").value,
-scheduled_at:$("cdWhen").value?new Date($("cdWhen").value).toISOString():null,
-published_url:$("cdUrl").value})});openContent(id);loadContent()}
-catch(e){$("cdErr").textContent=e.error?.message||"Could not save"}};
-document.querySelectorAll("[data-trans]").forEach(b=>b.onclick=async()=>{try{
+scheduled_at:istToIso($("cdWhen").value),published_url:$("cdUrl").value})});
+toastOk("ok_saved");openContent(id);loadContent()}
+catch(e){$("cdErr").textContent=errMsg(e);toastErr(e)}});
+document.querySelectorAll("[data-trans]").forEach(b=>b.onclick=()=>guard(b,async()=>{try{
 await api(`/api/content/${id}/transition`,{method:"POST",body:JSON.stringify(
-{status:b.dataset.trans,published_url:$("cdUrl").value})});openContent(id);loadContent()}
-catch(e){$("cdErr").textContent=e.error?.message||"Could not move"}});
-$("cdArchive").onclick=async()=>{if(confirm("Archive this content?")){
-await api("/api/content/"+id,{method:"DELETE"});$("contentDetail").innerHTML="";loadContent()}};
+{status:b.dataset.trans,published_url:$("cdUrl").value})});
+toastOk("ok_status");openContent(id);loadContent()}
+catch(e){$("cdErr").textContent=errMsg(e);toastErr(e)}}));
+$("cdArchive").onclick=()=>guard($("cdArchive"),async()=>{
+if(!confirm("Archive this content?"))return;try{
+await api("/api/content/"+id,{method:"DELETE"});toastOk("ok_archived");
+$("contentDetail").innerHTML="";loadContent()}catch(e){toastErr(e)}});
 $("contentDetail").scrollIntoView({behavior:"smooth"})}
-$("helperBtn").onclick=async()=>{const f=$("contentForm");
+$("helperBtn").onclick=()=>guard($("helperBtn"),async()=>{const f=$("contentForm");
 if(!f.topic.value){$("contentErr").textContent="Write a topic first.";return}
-const d=await api("/api/content/draft-helper",{method:"POST",body:JSON.stringify(
+try{const d=await api("/api/content/draft-helper",{method:"POST",body:JSON.stringify(
 {topic:f.topic.value,platform:f.platform.value,format:f.format.value,
 purpose:f.purpose.value,audience:f.audience.value})});
 $("ncCaption").value=d.caption;f.cta.value=d.cta;
-$("helperNote").textContent=d.note+" "+d.platform_tip+" Angles: "+d.angles.join(" · ")};
+$("helperNote").textContent=d.note+" "+d.platform_tip+" Angles: "+d.angles.join(" · ");
+toastOk("ok_draft")}catch(e){$("contentErr").textContent=errMsg(e);toastErr(e)}});
 $("contentForm").onsubmit=async e=>{e.preventDefault();
 const body=Object.fromEntries(new FormData(e.target));
-body.scheduled_at=body.scheduled_at?new Date(body.scheduled_at).toISOString():null;
+body.scheduled_at=istToIso(body.scheduled_at);
 body.status="Idea";
-try{await api("/api/content",{method:"POST",body:JSON.stringify(body)});
-e.target.reset();$("helperNote").textContent="";loadContent()}
-catch(err){$("contentErr").textContent=err.error?.message||"Could not add content"}};
+await guard(e.target.querySelector("button:not([type=button])"),async()=>{try{
+await api("/api/content",{method:"POST",body:JSON.stringify(body)});
+e.target.reset();$("helperNote").textContent="";$("contentErr").textContent="";
+toastOk("ok_content_added");loadContent()}
+catch(err){$("contentErr").textContent=errMsg(err);toastErr(err)}})};
 // ---------- Step 5: reports + assistant ----------
 function bars(obj){const entries=Object.entries(obj||{});
 if(!entries.length)return '<p class="muted">No data yet.</p>';
@@ -459,12 +587,16 @@ $("kbList").innerHTML=d.items.length?d.items.map(e=>`<div class="chat-msg">
 <p class="muted">Keywords: ${esc(e.keywords||"—")}</p>
 <button class="ghost" data-kbdel="${e.id}">Archive</button></div>`).join("")
 :'<p class="muted">No approved answers yet. Add your first below.</p>';
-document.querySelectorAll("[data-kbdel]").forEach(b=>b.onclick=async()=>{
-await api("/api/kb/"+b.dataset.kbdel,{method:"DELETE"});loadKb()})}
-$("kbForm").onsubmit=async e=>{e.preventDefault();try{
+document.querySelectorAll("[data-kbdel]").forEach(b=>b.onclick=()=>guard(b,async()=>{
+try{await api("/api/kb/"+b.dataset.kbdel,{method:"DELETE"});
+toastOk("ok_archived");loadKb()}catch(e){toastErr(e)}}))}
+$("kbForm").onsubmit=async e=>{e.preventDefault();
+await guard(e.target.querySelector("button"),async()=>{try{
 await api("/api/kb",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});
-e.target.reset();loadKb()}catch(err){$("kbErr").textContent=err.error?.message||"Could not add"}};
-$("chatBtn").onclick=async()=>{const msg=$("chatMsg").value.trim();if(!msg)return;
+e.target.reset();$("kbErr").textContent="";toastOk("ok_answer_added");loadKb()}
+catch(err){$("kbErr").textContent=errMsg(err);toastErr(err)}})};
+$("chatBtn").onclick=()=>guard($("chatBtn"),async()=>{
+const msg=$("chatMsg").value.trim();if(!msg)return;try{
 $("chatLog").insertAdjacentHTML("beforeend",
 `<div class="chat-msg visitor"><b>Visitor</b><p>${esc(msg)}</p></div>`);
 const d=await api("/api/assistant/chat",{method:"POST",body:JSON.stringify(
@@ -473,15 +605,18 @@ service:$("chatService").value})});
 $("chatLog").insertAdjacentHTML("beforeend",
 `<div class="chat-msg"><b>Assistant</b> <span class="badge ${d.handoff?"b-over":"b-ready"}">${d.handoff?"Handed off to team":"Approved answer"}</span>
 <p>${esc(d.answer)}</p><p class="muted">${esc(d.note)}${d.lead_created?" Lead saved in workspace.":""}</p></div>`);
-$("chatMsg").value=""};
+$("chatMsg").value="";if(d.lead_created)toastOk("ok_lead_saved")}
+catch(e){toastErr(e)}});
 async function loadAi(){try{const d=await api("/api/ai/settings");
 $("aiStatus").textContent=d.configured?
 `AI connected (${d.model}). Used today: ${d.used_today} of ${d.daily_limit} free requests.`:
 "AI not connected. The app works fully without it (templates + approved answers).";
 $("aiEnabled").checked=d.enabled;$("aiLimit").value=d.daily_limit}catch(e){}}
 $("aiForm").onsubmit=async e=>{e.preventDefault();
+await guard(e.target.querySelector("button"),async()=>{try{
 await api("/api/ai/settings",{method:"PATCH",body:JSON.stringify(
-{ai_enabled:$("aiEnabled").checked,ai_daily_limit:Number($("aiLimit").value)})});loadAi()};
+{ai_enabled:$("aiEnabled").checked,ai_daily_limit:Number($("aiLimit").value)})});
+toastOk("ok_ai_saved");loadAi()}catch(err){toastErr(err)}})};
 
 // ---------- Today reminders ----------
 function reminderRow(l){return `<p><b>${esc(l.name)}</b>
@@ -495,10 +630,12 @@ const fill=(id,items,empty)=>{$(id).innerHTML=items.length?items.map(reminderRow
 fill("todayOverdue",d.overdue,"Nothing overdue. Achha kaam!");
 fill("todayDue",d.due_today,"No follow-ups due today.");
 fill("todayCalls",d.calls_booked,"No calls booked.");
-document.querySelectorAll("[data-done]").forEach(b=>b.onclick=async()=>{
-await api(`/api/leads/${b.dataset.done}/reminder/done`,{method:"POST"});loadToday();loadDash()});
-document.querySelectorAll("[data-snooze]").forEach(b=>b.onclick=async()=>{
-await api(`/api/leads/${b.dataset.snooze}/reminder/snooze`,{method:"POST"});loadToday();loadDash()})}
+document.querySelectorAll("[data-done]").forEach(b=>b.onclick=()=>guard(b,async()=>{
+try{await api(`/api/leads/${b.dataset.done}/reminder/done`,{method:"POST"});
+toastOk("ok_reminder_done");loadToday();loadDash()}catch(e){toastErr(e)}}));
+document.querySelectorAll("[data-snooze]").forEach(b=>b.onclick=()=>guard(b,async()=>{
+try{await api(`/api/leads/${b.dataset.snooze}/reminder/snooze`,{method:"POST"});
+toastOk("ok_snoozed");loadToday();loadDash()}catch(e){toastErr(e)}}))}
 // ---------- CSV import ----------
 let csvText="";
 $("csvFile").onchange=async e=>{const f=e.target.files[0];csvText=f?await f.text():"";
@@ -508,12 +645,15 @@ ${d.imported!==undefined?`Imported ${d.imported}, skipped duplicates ${d.skipped
 :`${d.ok} ready, ${d.duplicates} duplicate, ${d.invalid} invalid (of ${d.total}).`}</p>`+
 (d.rows||[]).slice(0,20).map(r=>`<p><span class="badge ${r.state==="ok"?"b-ready":r.state==="duplicate"?"b-hot":"b-over"}">${r.state}</span>
 ${esc(r.name)} <span class="muted">${esc(r.phone||r.email||"")} ${esc((r.errors||[]).join(", "))}</span></p>`).join("")}
-$("csvPreviewBtn").onclick=async()=>{if(!csvText){$("csvResult").textContent="Choose a CSV file first.";return}
+$("csvPreviewBtn").onclick=()=>guard($("csvPreviewBtn"),async()=>{
+if(!csvText){$("csvResult").textContent="Choose a CSV file first.";return}
 try{csvShow(await api("/api/leads/import/preview",{method:"POST",body:JSON.stringify({csv_text:csvText})}),"Preview")}
-catch(e){$("csvResult").textContent=e.error?.message||"Could not read CSV"}};
-$("csvImportBtn").onclick=async()=>{if(!csvText){$("csvResult").textContent="Choose a CSV file first.";return}
+catch(e){$("csvResult").textContent=errMsg(e);toastErr(e)}});
+$("csvImportBtn").onclick=()=>guard($("csvImportBtn"),async()=>{
+if(!csvText){$("csvResult").textContent="Choose a CSV file first.";return}
 try{csvShow(await api("/api/leads/import",{method:"POST",body:JSON.stringify({csv_text:csvText})}),"Import done");
-loadLeads();loadDash()}catch(e){$("csvResult").textContent=e.error?.message||"Import failed"}};
+toastOk("ok_imported");csvText="";$("csvFile").value="";loadLeads();loadDash()}
+catch(e){$("csvResult").textContent=errMsg(e);toastErr(e)}});
 // ---------- Quotations ----------
 function qItemRow(){return `<div class="grid q-item">
 <label>Description<input class="q-desc" placeholder="Website design"></label>
@@ -521,26 +661,31 @@ function qItemRow(){return `<div class="grid q-item">
 <label>Rate ₹<input class="q-rate" type="number" min="0" step="0.01" value="0"></label></div>`}
 function initQuotation(leadId){$("qItems").innerHTML=qItemRow();
 $("qAddItem").onclick=()=>$("qItems").insertAdjacentHTML("beforeend",qItemRow());
-$("qCreate").onclick=async()=>{const items=[...document.querySelectorAll(".q-item")].map(r=>({
+$("qCreate").onclick=()=>guard($("qCreate"),async()=>{
+const items=[...document.querySelectorAll(".q-item")].map(r=>({
 description:r.querySelector(".q-desc").value,qty:r.querySelector(".q-qty").value,
 rate:r.querySelector(".q-rate").value})).filter(i=>i.description.trim());
 try{await api(`/api/leads/${leadId}/quotations`,{method:"POST",body:JSON.stringify({
 items,discount:$("qDiscount").value||"0",tax_percent:$("qTax").value||"0",
 validity_date:$("qValidity").value||null,notes:$("qNotes").value})});
-loadQuotations(leadId);loadDash()}catch(e){$("qErr").textContent=e.error?.message||"Could not create quotation"}}}
+$("qItems").innerHTML=qItemRow();$("qDiscount").value="0";$("qTax").value="0";
+$("qValidity").value="";$("qNotes").value="";$("qErr").textContent="";
+toastOk("ok_quote_created");loadQuotations(leadId);loadDash()}
+catch(e){$("qErr").textContent=errMsg(e);toastErr(e)}})}
 async function loadQuotations(leadId){const d=await api(`/api/leads/${leadId}/quotations`);
 $("quoteList").innerHTML=d.items.length?d.items.map(q=>`<p><b>${esc(q.number)}</b>
 <span class="badge ${q.status==="Accepted"?"b-ready":q.status==="Sent"?"b-hot":""}">${esc(q.status)}</span>
-<span class="score">₹${esc(q.total)}</span>
+<span class="score" title="₹${esc(q.total)}">${fmtMoney(q.total)}</span>
 <span class="muted">subtotal ₹${esc(q.subtotal)} · discount ₹${esc(q.discount)} · tax ₹${esc(q.tax)}</span>
 <a href="${esc(q.print_url)}" target="_blank" rel="noopener">Print / PDF</a>
 ${["Sent","Accepted","Rejected"].filter(s=>s!==q.status).map(s=>
 `<button class="ghost" data-qstatus="${q.id}:${s}">Mark ${s}</button>`).join(" ")}</p>`).join("")
 :'<p class="muted">No quotation yet for this lead.</p>';
-document.querySelectorAll("[data-qstatus]").forEach(b=>b.onclick=async()=>{
+document.querySelectorAll("[data-qstatus]").forEach(b=>b.onclick=()=>guard(b,async()=>{
 const [qid,status]=b.dataset.qstatus.split(":");
 try{await api(`/api/quotations/${qid}/status`,{method:"POST",body:JSON.stringify({status})});
-loadQuotations(leadId);loadDash()}catch(e){$("qErr").textContent=e.error?.message||"Could not update"}})}
+toastOk("ok_status");loadQuotations(leadId);loadDash()}
+catch(e){$("qErr").textContent=errMsg(e);toastErr(e)}}))}
 // ---------- Team, embed ----------
 async function loadTeam(){try{const d=await api("/api/team");
 $("teamList").innerHTML=d.items.map(u=>`<p><b>${esc(u.name)}</b>
@@ -548,39 +693,139 @@ $("teamList").innerHTML=d.items.map(u=>`<p><b>${esc(u.name)}</b>
 ${u.is_active?'<span class="badge b-ready">Active</span>':'<span class="badge b-over">Inactive</span>'}
 ${u.role!=="Owner"?`<button class="ghost" data-team-toggle="${u.id}:${u.is_active?0:1}">${u.is_active?"Deactivate":"Activate"}</button>
 <button class="ghost" data-team-role="${u.id}:${u.role==="Admin"?"Member":"Admin"}">Make ${u.role==="Admin"?"Member":"Admin"}</button>`:""}</p>`).join("");
-document.querySelectorAll("[data-team-toggle]").forEach(b=>b.onclick=async()=>{
+document.querySelectorAll("[data-team-toggle]").forEach(b=>b.onclick=()=>guard(b,async()=>{
 const [id,on]=b.dataset.teamToggle.split(":");
-try{await api("/api/team/"+id,{method:"PATCH",body:JSON.stringify({is_active:on==="1"})});loadTeam()}
-catch(e){$("teamErr").textContent=e.error?.message||"Not allowed"}});
-document.querySelectorAll("[data-team-role]").forEach(b=>b.onclick=async()=>{
+try{await api("/api/team/"+id,{method:"PATCH",body:JSON.stringify({is_active:on==="1"})});
+toastOk("ok_saved");loadTeam()}
+catch(e){$("teamErr").textContent=errMsg(e);toastErr(e)}}));
+document.querySelectorAll("[data-team-role]").forEach(b=>b.onclick=()=>guard(b,async()=>{
 const [id,role]=b.dataset.teamRole.split(":");
-try{await api("/api/team/"+id,{method:"PATCH",body:JSON.stringify({role})});loadTeam()}
-catch(e){$("teamErr").textContent=e.error?.message||"Not allowed"}})}catch(e){}}
-$("teamForm").onsubmit=async e=>{e.preventDefault();try{
+try{await api("/api/team/"+id,{method:"PATCH",body:JSON.stringify({role})});
+toastOk("ok_saved");loadTeam()}
+catch(e){$("teamErr").textContent=errMsg(e);toastErr(e)}}))}catch(e){}}
+$("teamForm").onsubmit=async e=>{e.preventDefault();
+await guard(e.target.querySelector("button:not([type=button])"),async()=>{try{
 await api("/api/team",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});
 e.target.reset();$("teamErr").textContent="Team member added. Share the temporary password yourself.";
-loadTeam()}catch(err){$("teamErr").textContent=err.error?.message||"Could not add member"}};
+toastOk("ok_member_added");loadTeam()}
+catch(err){$("teamErr").textContent=errMsg(err);toastErr(err)}})};
 async function loadEmbed(){try{const d=await api("/api/settings/embed");
 $("formUrl").value=d.form_url;$("embedCode").value=d.embed_code}catch(e){}}
 $("copyEmbed").onclick=()=>{navigator.clipboard?.writeText($("embedCode").value);
-$("copyEmbed").textContent="Copied"};
-// ---------- Hindi UI toggle ----------
-const I18N={en:{tag:"Leads, follow-ups, scores, content planner, reports and website assistant. Drafts only; you approve and send.",
+$("copyEmbed").textContent="Copied";toastOk("ok_copied")};
+// ---------- Bhasha: English / हिन्दी / Roman ----------
+const I18N={
+en:{tag:"Leads, follow-ups, scores, content planner, reports and website assistant. Drafts only; you approve and send.",
 dashboard:"Dashboard",today:"Today",leads:"Leads",new_lead:"New lead",content:"Content",
 reports:"Reports",assistant:"Assistant",settings:"Settings",logout:"Log out",
-today_title:"Today — follow-ups and calls",import_title:"Import leads from CSV",
-team:"Team",export:"Export / backup"},
+today_title:"Today \u2014 follow-ups and calls",import_title:"Import leads from CSV",
+team:"Team",export:"Export / backup",login:"Log in",register:"Register",
+register_title:"Register your business",business_name:"Business name",your_name:"Your name",
+email:"Email",password:"Password",confirm_password:"Confirm password",
+show:"Show",hide:"Hide",new_here:"New here? Register",already:"Already registered? Log in",
+fail_prefix:"Not done",ok_saved:"Done \u2014 saved",ok_archived:"Done \u2014 archived",
+ok_lead_added:"Done \u2014 lead added",ok_content_added:"Done \u2014 content added",
+ok_answer_added:"Done \u2014 answer added",ok_member_added:"Done \u2014 team member added",
+ok_activity:"Done \u2014 activity added",ok_draft:"Done \u2014 draft ready",
+ok_copied:"Done \u2014 copied",ok_profile:"Done \u2014 profile saved",
+ok_ai_saved:"Done \u2014 AI settings saved",ok_status:"Done \u2014 status updated",
+ok_approved:"Done \u2014 approved",ok_rejected:"Done \u2014 rejected",
+ok_quote_created:"Done \u2014 quotation created",ok_imported:"Done \u2014 leads imported",
+ok_reminder_done:"Done \u2014 follow-up completed",ok_snoozed:"Done \u2014 snoozed 1 day",
+ok_lead_saved:"Done \u2014 lead saved",ok_logged_in:"Done \u2014 logged in",
+ok_registered:"Done \u2014 account created",
+err_invalid_email:"Enter a valid email address",err_email_taken:"This email is already registered",
+err_bad_credentials:"Email or password is wrong",
+err_password_mismatch:"Password and confirm password do not match",
+err_rate_limited:"Too many attempts, please wait a few minutes",
+err_no_phone:"Add a valid phone number first",
+err_contact_needed:"Please add a phone number or email",
+err_unauthorized:"Please log in first",err_csrf:"Session expired, please log in again",
+err_not_found:"Not found",err_locked:"This is locked and cannot be edited",
+err_owner_locked:"The owner cannot be changed or deactivated",
+err_self_locked:"You cannot deactivate yourself",
+err_too_large:"This is too large to send",err_network:"No internet connection, check and try again",
+err_server:"Something went wrong, please try again",
+err_possible_duplicate:"A lead with this phone or email already exists",
+err_invalid_choice:"Please choose a valid option"},
 hi:{tag:"लीड, फ़ॉलो-अप, स्कोर, कंटेंट प्लानर, रिपोर्ट और वेबसाइट असिस्टेंट। ड्राफ्ट ही बनता है; भेजना आपको है।",
 dashboard:"डैशबोर्ड",today:"आज",leads:"लीड",new_lead:"नई लीड",content:"कंटेंट",
 reports:"रिपोर्ट",assistant:"असिस्टेंट",settings:"सेटिंग",logout:"लॉग आउट",
-today_title:"आज — फ़ॉलो-अप और कॉल",import_title:"CSV से लीड जोड़ें",
-team:"टीम",export:"एक्सपोर्ट / बैकअप"}};
-function applyLang(lang){localStorage.setItem("gd_lang",lang);
-document.documentElement.lang=lang==="hi"?"hi":"en";
+today_title:"आज \u2014 फ़ॉलो-अप और कॉल",import_title:"CSV से लीड जोड़ें",
+team:"टीम",export:"एक्सपोर्ट / बैकअप",login:"लॉग इन",register:"रजिस्टर",
+register_title:"अपना बिज़नेस रजिस्टर करें",business_name:"बिज़नेस का नाम",your_name:"आपका नाम",
+email:"ईमेल",password:"पासवर्ड",confirm_password:"पासवर्ड फिर से लिखें",
+show:"दिखाओ",hide:"छुपाओ",new_here:"नए हैं? रजिस्टर करें",already:"पहले से रजिस्टर हैं? लॉग इन करें",
+fail_prefix:"नहीं हुआ",ok_saved:"हो गया \u2014 सेव हो गया",ok_archived:"हो गया \u2014 आर्काइव हो गया",
+ok_lead_added:"हो गया \u2014 लीड जुड़ गई",ok_content_added:"हो गया \u2014 कंटेंट जुड़ गया",
+ok_answer_added:"हो गया \u2014 जवाब जुड़ गया",ok_member_added:"हो गया \u2014 टीम सदस्य जुड़ गया",
+ok_activity:"हो गया \u2014 गतिविधि जुड़ गई",ok_draft:"हो गया \u2014 ड्राफ्ट तैयार है",
+ok_copied:"हो गया \u2014 कॉपी हो गया",ok_profile:"हो गया \u2014 प्रोफ़ाइल सेव हो गई",
+ok_ai_saved:"हो गया \u2014 AI सेटिंग सेव हो गई",ok_status:"हो गया \u2014 स्थिति बदल गई",
+ok_approved:"हो गया \u2014 मंज़ूर हो गया",ok_rejected:"हो गया \u2014 अस्वीकार हो गया",
+ok_quote_created:"हो गया \u2014 कोटेशन बन गया",ok_imported:"हो गया \u2014 लीड आ गईं",
+ok_reminder_done:"हो गया \u2014 फ़ॉलो-अप पूरा",ok_snoozed:"हो गया \u2014 1 दिन आगे बढ़ा",
+ok_lead_saved:"हो गया \u2014 लीड सेव हो गई",ok_logged_in:"हो गया \u2014 लॉग इन हो गया",
+ok_registered:"हो गया \u2014 खाता बन गया",
+err_invalid_email:"सही ईमेल लिखें",err_email_taken:"यह ईमेल पहले से रजिस्टर है",
+err_bad_credentials:"ईमेल या पासवर्ड गलत है",
+err_password_mismatch:"पासवर्ड और फिर से लिखा पासवर्ड एक जैसे नहीं हैं",
+err_rate_limited:"बहुत कोशिश हो गई, कुछ मिनट रुकें",
+err_no_phone:"पहले सही फ़ोन नंबर जोड़ें",
+err_contact_needed:"फ़ोन नंबर या ईमेल लिखें",
+err_unauthorized:"पहले लॉग इन करें",err_csrf:"सेशन खत्म हो गया, फिर से लॉग इन करें",
+err_not_found:"नहीं मिला",err_locked:"यह लॉक है, बदला नहीं जा सकता",
+err_owner_locked:"मालिक को बदला या बंद नहीं किया जा सकता",
+err_self_locked:"आप खुद को बंद नहीं कर सकते",
+err_too_large:"यह भेजने के लिए बहुत बड़ा है",err_network:"इंटरनेट नहीं है, जाँच कर फिर कोशिश करें",
+err_server:"कुछ गड़बड़ हुई, फिर कोशिश करें",
+err_possible_duplicate:"इस फ़ोन या ईमेल की लीड पहले से है",
+err_invalid_choice:"सही विकल्प चुनें"},
+roman:{tag:"Leads, follow-ups, scores, content planner, reports aur website assistant. Draft hi banta hai; bhejna aapko hai.",
+dashboard:"Dashboard",today:"Aaj",leads:"Leads",new_lead:"Nayi lead",content:"Content",
+reports:"Reports",assistant:"Assistant",settings:"Settings",logout:"Log out",
+today_title:"Aaj \u2014 follow-ups aur calls",import_title:"CSV se leads jodein",
+team:"Team",export:"Export / backup",login:"Log in",register:"Register",
+register_title:"Apna business register karein",business_name:"Business ka naam",your_name:"Aapka naam",
+email:"Email",password:"Password",confirm_password:"Password phir se likhein",
+show:"Dikhao",hide:"Chhupao",new_here:"Naye hain? Register karein",already:"Pehle se register hain? Log in karein",
+fail_prefix:"Nahi hua",ok_saved:"Ho gaya \u2014 save ho gaya",ok_archived:"Ho gaya \u2014 archive ho gaya",
+ok_lead_added:"Ho gaya \u2014 lead jud gayi",ok_content_added:"Ho gaya \u2014 content jud gaya",
+ok_answer_added:"Ho gaya \u2014 jawab jud gaya",ok_member_added:"Ho gaya \u2014 team member jud gaya",
+ok_activity:"Ho gaya \u2014 activity jud gayi",ok_draft:"Ho gaya \u2014 draft taiyaar hai",
+ok_copied:"Ho gaya \u2014 copy ho gaya",ok_profile:"Ho gaya \u2014 profile save ho gayi",
+ok_ai_saved:"Ho gaya \u2014 AI settings save ho gayi",ok_status:"Ho gaya \u2014 status badal gaya",
+ok_approved:"Ho gaya \u2014 approve ho gaya",ok_rejected:"Ho gaya \u2014 reject ho gaya",
+ok_quote_created:"Ho gaya \u2014 quotation ban gaya",ok_imported:"Ho gaya \u2014 leads aa gayi",
+ok_reminder_done:"Ho gaya \u2014 follow-up poora",ok_snoozed:"Ho gaya \u2014 1 din aage badha",
+ok_lead_saved:"Ho gaya \u2014 lead save ho gayi",ok_logged_in:"Ho gaya \u2014 log in ho gaya",
+ok_registered:"Ho gaya \u2014 account ban gaya",
+err_invalid_email:"Sahi email likhein",err_email_taken:"Yeh email pehle se register hai",
+err_bad_credentials:"Email ya password galat hai",
+err_password_mismatch:"Password aur phir se likha password ek jaise nahi hain",
+err_rate_limited:"Bahut koshish ho gayi, kuch minute rukein",
+err_no_phone:"Pehle sahi phone number jodein",
+err_contact_needed:"Phone number ya email likhein",
+err_unauthorized:"Pehle log in karein",err_csrf:"Session khatam ho gaya, phir se log in karein",
+err_not_found:"Nahi mila",err_locked:"Yeh lock hai, badla nahi ja sakta",
+err_owner_locked:"Owner ko badla ya band nahi kiya ja sakta",
+err_self_locked:"Aap khud ko band nahi kar sakte",
+err_too_large:"Yeh bhejne ke liye bahut bada hai",err_network:"Internet nahi hai, check karke phir koshish karein",
+err_server:"Kuch gadbad hui, phir koshish karein",
+err_possible_duplicate:"Is phone ya email ki lead pehle se hai",
+err_invalid_choice:"Sahi option chunein"}};
+function applyLang(lang){if(!I18N[lang])lang="en";curLang=lang;
+localStorage.setItem("gd_lang",lang);
+document.documentElement.lang=lang==="hi"?"hi":lang==="roman"?"hi-Latn":"en";
 document.querySelectorAll("[data-i18n]").forEach(el=>{
-const t=I18N[lang][el.dataset.i18n];if(t)el.textContent=t});
-$("langToggle").textContent=lang==="hi"?"English":"हिन्दी"}
-$("langToggle").onclick=()=>applyLang(localStorage.getItem("gd_lang")==="hi"?"en":"hi");
-applyLang(localStorage.getItem("gd_lang")||"en");
+const tx=I18N[lang][el.dataset.i18n];if(tx)el.textContent=tx});
+document.querySelectorAll("[data-lang]").forEach(b=>
+b.setAttribute("aria-pressed",String(b.dataset.lang===lang)));
+document.querySelectorAll("[data-pw]").forEach(b=>{
+b.textContent=$(b.dataset.pw).type==="password"?t("show"):t("hide")});
+setAuthMode(registering)}
+document.querySelectorAll("[data-lang]").forEach(b=>
+b.onclick=()=>applyLang(b.dataset.lang));
+applyLang(curLang);
 api("/api/me").then(me=>{csrf=me.csrf_token;enter()}).catch(()=>{});
 </script></body></html>
