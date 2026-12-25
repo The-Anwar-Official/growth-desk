@@ -12,6 +12,8 @@ from urllib.parse import quote
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import func, or_, select
@@ -23,7 +25,7 @@ from .content import (AUDIENCES, CONTENT_STATUSES, FORMATS, PLATFORMS,
                       PURPOSES, TRANSITIONS, draft_caption)
 from . import gemini
 from .drafts import OPT_OUT_EN, OPT_OUT_HI, generate_draft
-from .models import (Activity, AiUsage, Business, ContentItem, Draft,
+from .models import (IST, today_ist, Activity, AiUsage, Business, ContentItem, Draft,
                      KnowledgeEntry, Lead, Quotation, QuotationItem, Session,
                      User)
 from .scoring import SERVICES, SOURCES, STATUSES, lead_services, score_lead
@@ -38,6 +40,71 @@ _form_hits = defaultdict(list)
 
 def err(status, code, message):
     return JSONResponse(status_code=status, content={"error": {"code": code, "message": message}})
+
+
+_FIELD_LABELS = {
+    "business_name": "Business name", "name": "Name", "email": "Email",
+    "password": "Password", "confirm_password": "Confirm password",
+    "phone": "Phone", "topic": "Topic", "answer": "Answer",
+    "note": "Note", "body": "Draft text", "message": "Message",
+    "csv_text": "CSV file", "description": "Item description",
+    "qty": "Quantity", "rate": "Rate", "discount": "Discount",
+    "tax_percent": "Tax percent", "ai_daily_limit": "Daily AI limit",
+    "items": "Quotation items", "status": "Status", "role": "Role",
+    "platform": "Platform", "scheduled_at": "Scheduled date/time",
+    "follow_up_date": "Follow-up date",
+    "last_interaction_date": "Last interaction date",
+    "validity_date": "Valid till date",
+}
+
+
+def _clean_validation_message(exc):
+    """Turn a pydantic validation error into one plain sentence.
+
+    Never leaks codes like '422' or raw pydantic wording to the user.
+    """
+    errors = exc.errors() if hasattr(exc, "errors") else []
+    if not errors:
+        return "Please check the form and try again"
+    first = errors[0]
+    loc = [str(x) for x in first.get("loc", ()) if x not in ("body", "query")]
+    field = loc[-1] if loc else ""
+    label = _FIELD_LABELS.get(field, field.replace("_", " ").capitalize() or "Form")
+    kind = first.get("type", "")
+    ctx = first.get("ctx") or {}
+    if kind == "missing":
+        return f"{label} is required"
+    if kind in ("string_too_short", "too_short"):
+        n = ctx.get("min_length")
+        if field == "password":
+            return f"Password must be at least {n or 8} characters"
+        return f"{label} is too short" + (f" (at least {n} characters)" if n else "")
+    if kind in ("string_too_long", "too_long"):
+        return f"{label} is too long"
+    if kind in ("greater_than",):
+        return f"{label} must be more than {ctx.get('gt', 0)}"
+    if kind in ("greater_than_equal",):
+        return f"{label} cannot be less than {ctx.get('ge', 0)}"
+    if kind in ("less_than_equal", "less_than"):
+        return f"{label} is too big (maximum {ctx.get('le', ctx.get('lt', ''))})"
+    if "date" in kind or "datetime" in kind:
+        return f"{label}: enter a valid date"
+    if "decimal" in kind or "float" in kind or "int" in kind or "number" in kind:
+        return f"{label}: enter a number"
+    if kind == "json_invalid":
+        return "Please check the form and try again"
+    return f"{label}: please check this and try again"
+
+
+def ist_date_of(ts):
+    """Calendar date in India time for a stored timestamp.
+
+    Naive timestamps in the DB are UTC (SQLite drops the offset), so
+    treat a missing offset as UTC before converting.
+    """
+    if ts.tzinfo is None:
+        ts = ts.replace(tzinfo=dt.timezone.utc)
+    return ts.astimezone(IST).date()
 
 
 @app.middleware("http")
@@ -65,6 +132,7 @@ class RegisterIn(BaseModel):
     name: str = Field(min_length=2, max_length=120)
     email: str = Field(min_length=5, max_length=200)
     password: str = Field(min_length=8, max_length=200)
+    confirm_password: str = Field(default="", max_length=200)
     phone: str = Field(default="", max_length=32)
 
 
@@ -236,6 +304,25 @@ async def http_handler(_, exc: _Http):
     return err(exc.status, exc.code, exc.message)
 
 
+@app.exception_handler(RequestValidationError)
+async def validation_handler(_, exc: RequestValidationError):
+    return err(422, "invalid_input", _clean_validation_message(exc))
+
+
+@app.exception_handler(StarletteHTTPException)
+async def starlette_handler(_, exc: StarletteHTTPException):
+    messages = {404: "Not found", 405: "This action is not allowed here",
+                401: "Please log in", 403: "You do not have permission for this"}
+    return err(exc.status_code, "http_error",
+               messages.get(exc.status_code, "Something went wrong, please try again"))
+
+
+@app.exception_handler(Exception)
+async def unhandled_handler(_, exc: Exception):
+    return err(500, "server_error",
+               "Something went wrong on the server. Please try again in a moment")
+
+
 def start_session(db, user):
     token, csrf = new_token(), new_token()
     db.add(Session(user_id=user.id, token_hash=token_hash(token), csrf_token=csrf,
@@ -277,6 +364,9 @@ def register(data: RegisterIn, db: DBSession = Depends(get_db)):
     email = data.email.strip().lower()
     if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
         return err(422, "invalid_email", "Enter a valid email address")
+    if data.confirm_password and data.confirm_password != data.password:
+        return err(422, "password_mismatch",
+                   "Password and confirm password do not match")
     if db.scalar(select(User).where(User.email == email)):
         return err(409, "email_taken", "This email is already registered")
     biz = Business(name=data.business_name.strip(), phone=data.phone.strip())
@@ -337,7 +427,7 @@ def ai_limit_for(business):
 def ai_used_today(db, business_id):
     row = db.scalar(select(AiUsage).where(
         AiUsage.business_id == business_id,
-        AiUsage.usage_date == dt.date.today()))
+        AiUsage.usage_date == today_ist()))
     return row.request_count if row else 0
 
 
@@ -386,7 +476,7 @@ def try_ai(db, business, prompt, max_tokens=600):
     limit = ai_limit_for(business)
     if limit <= 0 or ai_used_today(db, business.id) >= limit:
         return None
-    today = dt.date.today()
+    today = today_ist()
     row = db.scalar(select(AiUsage).where(
         AiUsage.business_id == business.id, AiUsage.usage_date == today))
     if row is None:
@@ -420,7 +510,7 @@ def whatsapp_url(lead, draft_body=""):
 
 
 def lead_out(lead, detail=False):
-    today = dt.date.today()
+    today = today_ist()
     out = {
         "id": lead.id, "name": lead.name, "contact_person": lead.contact_person,
         "phone": lead.phone, "email": lead.email, "source": lead.source,
@@ -487,7 +577,7 @@ def list_leads(q: str = "", status: str = "", source: str = "", service: str = "
                overdue: bool = False, archived: bool = False, sort: str = "follow_up",
                page: int = 1, page_size: int = 20,
                db: DBSession = Depends(get_db), user=Depends(require_user)):
-    today = dt.date.today()
+    today = today_ist()
     query = select(Lead).where(Lead.business_id == user.business_id, Lead.archived.is_(archived))
     if q:
         like = f"%{q}%"
@@ -571,7 +661,7 @@ def archive_lead(lead_id: int, db: DBSession = Depends(get_db), user=Depends(req
 def add_activity(lead_id: int, data: ActivityIn, db: DBSession = Depends(get_db), user=Depends(require_user)):
     lead = get_lead(db, user, lead_id)
     act = Activity(business_id=user.business_id, lead_id=lead.id, note=data.note.strip(),
-                   activity_date=data.activity_date or dt.date.today())
+                   activity_date=data.activity_date or today_ist())
     if not lead.last_interaction_date or act.activity_date > lead.last_interaction_date:
         lead.last_interaction_date = act.activity_date
     db.add(act); db.commit()
@@ -631,7 +721,7 @@ def edit_draft(lead_id: int, draft_id: int, data: DraftEditIn,
 
 @app.get("/api/dashboard")
 def dashboard(db: DBSession = Depends(get_db), user=Depends(require_user)):
-    today = dt.date.today()
+    today = today_ist()
     leads = list(db.scalars(select(Lead).where(Lead.business_id == user.business_id,
                                                Lead.archived.is_(False))))
     active = [l for l in leads if l.status not in ("Customer", "Lost")]
@@ -729,10 +819,10 @@ def list_content(q: str = "", platform: str = "", status: str = "",
         query = query.where(ContentItem.status == status)
     if date_from:
         query = query.where(ContentItem.scheduled_at >= dt.datetime.combine(
-            date_from, dt.time.min, tzinfo=dt.timezone.utc))
+            date_from, dt.time.min, tzinfo=IST))
     if date_to:
         query = query.where(ContentItem.scheduled_at < dt.datetime.combine(
-            date_to + dt.timedelta(days=1), dt.time.min, tzinfo=dt.timezone.utc))
+            date_to + dt.timedelta(days=1), dt.time.min, tzinfo=IST))
     items = list(db.scalars(query))
     items.sort(key=lambda c: (c.scheduled_at is None,
                               c.scheduled_at or dt.datetime.max.replace(
@@ -773,7 +863,7 @@ def content_draft_helper(data: DraftHelperIn, user=Depends(require_user)):
 @app.get("/api/content/calendar")
 def content_calendar(start: dt.date | None = None, days: int = 7,
                      db: DBSession = Depends(get_db), user=Depends(require_user)):
-    start = start or dt.date.today()
+    start = start or today_ist()
     days = min(31, max(1, days))
     items = list(db.scalars(select(ContentItem).where(
         ContentItem.business_id == user.business_id,
@@ -786,8 +876,8 @@ def content_calendar(start: dt.date | None = None, days: int = 7,
     for c in items:
         if not c.scheduled_at:
             unscheduled.append(content_out(c))
-        elif c.scheduled_at.date().isoformat() in grouped:
-            grouped[c.scheduled_at.date().isoformat()].append(content_out(c))
+        elif ist_date_of(c.scheduled_at).isoformat() in grouped:
+            grouped[ist_date_of(c.scheduled_at).isoformat()].append(content_out(c))
     for day_items in grouped.values():
         day_items.sort(key=lambda c: c["scheduled_at"] or "")
     return {"start": start.isoformat(), "days": days, "calendar": grouped,
@@ -976,7 +1066,7 @@ def assistant_chat(data: AssistantIn, db: DBSession = Depends(get_db),
 # ---------- Step 5: activity overview / reports ----------
 @app.get("/api/reports/overview")
 def reports_overview(db: DBSession = Depends(get_db), user=Depends(require_user)):
-    today = dt.date.today()
+    today = today_ist()
     now_utc = dt.datetime.now(dt.timezone.utc)
     leads = list(db.scalars(select(Lead).where(
         Lead.business_id == user.business_id, Lead.archived.is_(False))))
@@ -1053,7 +1143,7 @@ def lead_whatsapp(lead_id: int, db: DBSession = Depends(get_db), user=Depends(re
 
 @app.get("/api/reminders/today")
 def reminders_today(db: DBSession = Depends(get_db), user=Depends(require_user)):
-    today = dt.date.today()
+    today = today_ist()
     leads = list(db.scalars(select(Lead).where(
         Lead.business_id == user.business_id, Lead.archived.is_(False),
         Lead.status.notin_(["Customer", "Lost"]))))
@@ -1073,9 +1163,9 @@ def reminders_today(db: DBSession = Depends(get_db), user=Depends(require_user))
 def reminder_done(lead_id: int, db: DBSession = Depends(get_db), user=Depends(require_user)):
     lead = get_lead(db, user, lead_id)
     lead.follow_up_date = None
-    lead.last_interaction_date = dt.date.today()
+    lead.last_interaction_date = today_ist()
     db.add(Activity(business_id=user.business_id, lead_id=lead.id,
-                    note="Follow-up marked done", activity_date=dt.date.today()))
+                    note="Follow-up marked done", activity_date=today_ist()))
     db.commit(); db.refresh(lead)
     return lead_out(lead, detail=True)
 
@@ -1083,7 +1173,7 @@ def reminder_done(lead_id: int, db: DBSession = Depends(get_db), user=Depends(re
 @app.post("/api/leads/{lead_id}/reminder/snooze")
 def reminder_snooze(lead_id: int, db: DBSession = Depends(get_db), user=Depends(require_user)):
     lead = get_lead(db, user, lead_id)
-    today = dt.date.today()
+    today = today_ist()
     base = lead.follow_up_date if lead.follow_up_date and lead.follow_up_date > today else today
     lead.follow_up_date = base + dt.timedelta(days=1)
     db.commit(); db.refresh(lead)
@@ -1473,7 +1563,7 @@ def public_form_submit(slug: str, data: PublicFormIn, request: Request,
                 source="website_form", services=json.dumps(services),
                 status="New", notes=data.message.strip(),
                 next_step="Reply to website enquiry",
-                follow_up_date=dt.date.today())
+                follow_up_date=today_ist())
     db.add(lead); db.commit()
     return {"ok": True, "message": "Thank you! We will get back to you soon."}
 

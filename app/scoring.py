@@ -26,7 +26,8 @@ def lead_services(lead) -> list:
 
 
 def score_lead(lead, today: dt.date | None = None) -> dict:
-    today = today or dt.date.today()
+    today = today or dt.datetime.now(
+        dt.timezone(dt.timedelta(hours=5, minutes=30))).date()
     reasons, score = [], 0
 
     services = [s for s in lead_services(lead) if s in SERVICES]

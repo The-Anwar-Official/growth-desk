@@ -12,6 +12,14 @@ def now():
     return dt.datetime.now(dt.timezone.utc)
 
 
+IST = dt.timezone(dt.timedelta(hours=5, minutes=30), "IST")
+
+
+def today_ist():
+    """Today's date in India time, whatever timezone the server runs in."""
+    return dt.datetime.now(IST).date()
+
+
 class Business(Base):
     __tablename__ = "businesses"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -76,7 +84,7 @@ class Activity(Base):
     business_id: Mapped[int] = mapped_column(ForeignKey("businesses.id"), index=True)
     lead_id: Mapped[int] = mapped_column(ForeignKey("leads.id"), index=True)
     note: Mapped[str] = mapped_column(Text)
-    activity_date: Mapped[dt.date] = mapped_column(Date, default=dt.date.today)
+    activity_date: Mapped[dt.date] = mapped_column(Date, default=today_ist)
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
     lead: Mapped[Lead] = relationship(back_populates="activities")
 
